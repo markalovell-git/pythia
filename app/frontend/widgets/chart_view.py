@@ -5,23 +5,36 @@ panel's HTML builders live in chart_info.py. This module wires them to the
 API workers and each other.
 """
 from datetime import datetime
-from PyQt6.QtCore import Qt, QUrl, QEvent, pyqtSignal
+
+from PyQt6.QtCore import QEvent, Qt, QUrl, pyqtSignal
 from PyQt6.QtGui import QColor, QFont
 from PyQt6.QtWidgets import (
-    QWidget, QVBoxLayout, QHBoxLayout, QLabel, QPushButton,
-    QTableWidget, QTableWidgetItem, QSplitter,
-    QFrame, QTextBrowser, QHeaderView,
-    QListWidget, QListWidgetItem,
+    QFrame,
+    QHBoxLayout,
+    QHeaderView,
+    QLabel,
+    QListWidget,
+    QListWidgetItem,
+    QPushButton,
+    QSplitter,
+    QTableWidget,
+    QTableWidgetItem,
+    QTextBrowser,
+    QVBoxLayout,
+    QWidget,
 )
 
-from app.frontend.models import chart_model, user_model
-from app.frontend.workers.api_worker import ApiWorker
 from app.frontend.data.interpretations import transit_to_natal_text
+from app.frontend.models import chart_model, user_model
 from app.frontend.widgets import chart_info
-from app.frontend.widgets.chart_wheel import (
-    ZodiacWheel, PLANET_GLYPHS, PLANET_COLORS, ANGLE_NAMES,
-)
 from app.frontend.widgets.chart_info import TRANSIT_BADGE_COLORS
+from app.frontend.widgets.chart_wheel import (
+    ANGLE_NAMES,
+    PLANET_COLORS,
+    PLANET_GLYPHS,
+    ZodiacWheel,
+)
+from app.frontend.workers.api_worker import ApiWorker
 
 # ── UI dimensions (px) ───────────────────────────────────────────────────────
 SIDEBAR_MIN        = 340

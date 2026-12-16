@@ -1,10 +1,12 @@
 from PyQt6.QtCore import QThread, pyqtSignal
 
-from app.frontend.services import llm_client
 from app.common.constants import (
-    DEFAULT_ANTHROPIC_MODEL, DEFAULT_OPENAI_MODEL,
-    DEFAULT_OLLAMA_MODEL, DEFAULT_OLLAMA_URL,
+    DEFAULT_ANTHROPIC_MODEL,
+    DEFAULT_OLLAMA_MODEL,
+    DEFAULT_OLLAMA_URL,
+    DEFAULT_OPENAI_MODEL,
 )
+from app.frontend.services import llm_client
 
 # Keeps references alive so Python's GC doesn't destroy a thread while it runs.
 _active: set = set()

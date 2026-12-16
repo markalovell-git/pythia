@@ -6,9 +6,9 @@ sign names, aspect colors) — chart_view and chart_info import from here.
 import math
 from dataclasses import dataclass
 
-from PyQt6.QtCore import Qt, QRectF, QPointF, pyqtSignal
-from PyQt6.QtGui import QPainter, QPen, QBrush, QColor, QFont, QPainterPath
-from PyQt6.QtWidgets import QWidget, QVBoxLayout, QSizePolicy, QFrame, QCheckBox
+from PyQt6.QtCore import QPointF, QRectF, Qt, pyqtSignal
+from PyQt6.QtGui import QBrush, QColor, QFont, QPainter, QPainterPath, QPen
+from PyQt6.QtWidgets import QCheckBox, QFrame, QSizePolicy, QVBoxLayout, QWidget
 
 from app.frontend.models import chart_model
 

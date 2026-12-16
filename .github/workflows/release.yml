@@ -33,6 +33,9 @@ jobs:
         # Gitignored, so a fresh checkout lacks it; same download as the build script.
         run: uv run python -c "from skyfield.api import Loader; Loader('data')('de421.bsp')"
 
+      - name: Lint
+        run: uv run ruff check .
+
       - name: Run tests
         env:
           QT_QPA_PLATFORM: offscreen

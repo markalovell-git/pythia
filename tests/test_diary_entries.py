@@ -1,8 +1,8 @@
 import uuid
-from datetime import datetime, date, timezone
+from datetime import date, datetime, timezone
 
-from tests.conftest import TestingSessionLocal
 from app.common.database import DiaryEntry
+from tests.conftest import TestingSessionLocal
 
 
 def _create_entry(client, user_id, **overrides):
@@ -176,8 +176,8 @@ class TestLocations:
 
 
 def test_empty_category_list_is_stored_as_unsorted(client, created_user):
-    from tests.conftest import TestingSessionLocal
     from app.common.database import DiaryEntry
+    from tests.conftest import TestingSessionLocal
 
     resp = client.post(f"/api/create_diary_entry/{created_user}",
                        json={"entry_date": "2026-01-01", "content": "x", "categories": []})

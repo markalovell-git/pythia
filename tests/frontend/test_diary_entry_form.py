@@ -193,7 +193,10 @@ class TestFormLayout:
         assert form.time_edit.maximumWidth() == _FIELD_WIDTH
 
     def test_location_fields_are_much_wider_than_date_and_time(self, form):
-        from app.frontend.widgets.diary_entry_form import _FIELD_WIDTH, _WIDE_FIELD_WIDTH
+        from app.frontend.widgets.diary_entry_form import (
+            _FIELD_WIDTH,
+            _WIDE_FIELD_WIDTH,
+        )
         assert _WIDE_FIELD_WIDTH > _FIELD_WIDTH * 3
         assert form.location_picker.combo.maximumWidth() == _WIDE_FIELD_WIDTH
         assert form.destination_picker.combo.maximumWidth() == _WIDE_FIELD_WIDTH

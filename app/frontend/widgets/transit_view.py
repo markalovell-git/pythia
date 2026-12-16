@@ -1,14 +1,20 @@
-from PyQt6.QtCore import Qt, QDateTime
+from PyQt6.QtCore import QDateTime, Qt
 from PyQt6.QtGui import QColor
 from PyQt6.QtWidgets import (
-    QWidget, QVBoxLayout, QHBoxLayout, QLabel, QPushButton,
-    QTableWidget, QTableWidgetItem, QDateTimeEdit, QHeaderView,
+    QDateTimeEdit,
+    QHBoxLayout,
+    QHeaderView,
+    QLabel,
+    QPushButton,
+    QTableWidget,
+    QTableWidgetItem,
+    QVBoxLayout,
+    QWidget,
 )
 
 from app.frontend.models import chart_model
 from app.frontend.widgets.chart_wheel import ASPECT_COLORS
 from app.frontend.workers.api_worker import ApiWorker
-
 
 _CATEGORY_COLORS = {
     "major":      "#ffd700",

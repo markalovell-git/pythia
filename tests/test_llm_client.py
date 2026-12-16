@@ -2,9 +2,19 @@ import json
 
 import pytest
 
-from app.frontend.models.chart_model import ChartData, PlanetPosition, Transit, TransitData
+from app.frontend.models.chart_model import (
+    ChartData,
+    PlanetPosition,
+    Transit,
+    TransitData,
+)
 from app.frontend.models.user_model import UserDetail
-from app.frontend.services.llm_client import trim_to_last_sentence
+from app.frontend.services.llm_client import (
+    _moon_phase,
+    _strip_think,
+    build_consult_payload,
+    trim_to_last_sentence,
+)
 
 
 def test_already_ends_cleanly_is_unchanged():
@@ -38,8 +48,6 @@ def test_ellipsis_counts_as_sentence_end():
 
 
 # ── Moon phase boundaries ──────────────────────────────────────────────────────
-
-from app.frontend.services.llm_client import _moon_phase, _strip_think, build_consult_payload
 
 
 @pytest.mark.parametrize("angle, phase", [

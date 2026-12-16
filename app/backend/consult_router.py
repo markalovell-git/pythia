@@ -1,11 +1,11 @@
 from datetime import datetime, timezone
 
-from fastapi import APIRouter, HTTPException, Depends
+from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
 from app.backend.dependencies import get_user_or_404
-from app.common.database import get_db, UserData, ConsultCache, ChatMessage
+from app.common.database import ChatMessage, ConsultCache, UserData, get_db
 
 consult_router = APIRouter()
 

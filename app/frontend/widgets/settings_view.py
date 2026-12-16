@@ -1,17 +1,27 @@
+import httpx
 from PyQt6.QtCore import Qt, pyqtSignal
 from PyQt6.QtWidgets import (
-    QWidget, QVBoxLayout, QHBoxLayout, QLabel, QPushButton,
-    QComboBox, QGroupBox, QLineEdit, QMessageBox,
+    QComboBox,
+    QGroupBox,
+    QHBoxLayout,
+    QLabel,
+    QLineEdit,
+    QMessageBox,
+    QPushButton,
+    QVBoxLayout,
+    QWidget,
 )
-import httpx
 
+from app.common.constants import (
+    DEFAULT_ANTHROPIC_MODEL,
+    DEFAULT_OLLAMA_MODEL,
+    DEFAULT_OLLAMA_URL,
+    DEFAULT_OPENAI_MODEL,
+    VALID_ZODIAC_SYSTEMS,
+)
+from app.frontend import desktop_integration
 from app.frontend.models import chart_model, user_model
 from app.frontend.workers.api_worker import ApiWorker
-from app.frontend import desktop_integration
-from app.common.constants import (
-    VALID_ZODIAC_SYSTEMS, DEFAULT_ANTHROPIC_MODEL, DEFAULT_OPENAI_MODEL,
-    DEFAULT_OLLAMA_MODEL, DEFAULT_OLLAMA_URL,
-)
 
 _HOUSE_SYSTEM_LABELS = {"placidus": "Placidus", "whole_sign": "Whole Sign"}
 

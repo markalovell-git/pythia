@@ -2,8 +2,8 @@ import logging
 import sys
 from logging.handlers import RotatingFileHandler
 
-from app.common.config import LOG_LEVEL
 from app.common import paths
+from app.common.config import LOG_LEVEL
 
 
 def setup_logging(level: int = LOG_LEVEL):

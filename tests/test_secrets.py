@@ -37,8 +37,8 @@ def test_undecryptable_value_returns_none():
 # ── Router integration ─────────────────────────────────────────────────────────
 
 def test_key_saved_via_api_is_not_stored_plaintext(client, created_user, tmp_path):
-    from tests.conftest import TestingSessionLocal
     from app.common.database import UserSettings
+    from tests.conftest import TestingSessionLocal
 
     resp = client.put(
         f"/api/update_user_settings/{created_user}",

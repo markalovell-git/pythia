@@ -3,11 +3,18 @@ import os
 import re
 from pathlib import Path
 
-from PyQt6.QtCore import Qt, QDate
-from PyQt6.QtGui import QColor, QTextCharFormat, QFont
+from PyQt6.QtCore import QDate, Qt
+from PyQt6.QtGui import QColor, QFont, QTextCharFormat
 from PyQt6.QtWidgets import (
-    QWidget, QVBoxLayout, QHBoxLayout, QLabel, QPushButton,
-    QCalendarWidget, QSplitter, QMessageBox, QFileDialog,
+    QCalendarWidget,
+    QFileDialog,
+    QHBoxLayout,
+    QLabel,
+    QMessageBox,
+    QPushButton,
+    QSplitter,
+    QVBoxLayout,
+    QWidget,
 )
 
 from app.frontend.models import diary_model

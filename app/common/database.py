@@ -2,14 +2,27 @@ import logging as _logging
 import os as _os
 
 import sqlcipher3
-from sqlalchemy import create_engine, Column, String, DateTime, Float, Integer, ForeignKey, JSON, Date, text
-from sqlalchemy.orm import declarative_base, sessionmaker, relationship
+from sqlalchemy import (
+    JSON,
+    Column,
+    Date,
+    DateTime,
+    Float,
+    ForeignKey,
+    Integer,
+    String,
+    create_engine,
+    text,
+)
+from sqlalchemy.orm import declarative_base, relationship, sessionmaker
 from sqlalchemy.pool import QueuePool
 
 from app.common import paths, secrets
 from app.common.constants import (
-    DEFAULT_ANTHROPIC_MODEL, DEFAULT_OPENAI_MODEL,
-    DEFAULT_OLLAMA_MODEL, DEFAULT_OLLAMA_URL,
+    DEFAULT_ANTHROPIC_MODEL,
+    DEFAULT_OLLAMA_MODEL,
+    DEFAULT_OLLAMA_URL,
+    DEFAULT_OPENAI_MODEL,
 )
 
 _log = _logging.getLogger(__name__)

@@ -1,16 +1,21 @@
-from PyQt6.QtCore import Qt, QSettings
+from PyQt6.QtCore import QSettings, Qt
 from PyQt6.QtWidgets import (
-    QMainWindow, QWidget, QHBoxLayout, QVBoxLayout,
-    QPushButton, QStackedWidget, QLabel,
+    QHBoxLayout,
+    QLabel,
+    QMainWindow,
+    QPushButton,
+    QStackedWidget,
+    QVBoxLayout,
+    QWidget,
 )
 
-from app.version import get_version
 from app.frontend.widgets.chart_view import ChartView
-from app.frontend.widgets.transit_view import TransitView
-from app.frontend.widgets.diary_view import DiaryView
-from app.frontend.widgets.timeline_view import TimelineView
 from app.frontend.widgets.consult_view import ConsultView
+from app.frontend.widgets.diary_view import DiaryView
 from app.frontend.widgets.settings_view import SettingsView
+from app.frontend.widgets.timeline_view import TimelineView
+from app.frontend.widgets.transit_view import TransitView
+from app.version import get_version
 
 
 class MainWindow(QMainWindow):

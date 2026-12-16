@@ -1,5 +1,6 @@
-import pytest
 from unittest.mock import patch
+
+import pytest
 
 VALID_PAYLOAD = {
     "username": "jdoe",
@@ -241,8 +242,8 @@ def test_list_users_after_delete(client, created_user):
 
 
 def test_delete_user_removes_diary_chat_and_consult_cache(client, created_user):
+    from app.common.database import ChatMessage, ConsultCache, DiaryEntry
     from tests.conftest import TestingSessionLocal
-    from app.common.database import DiaryEntry, ChatMessage, ConsultCache
 
     assert client.post(f"/api/create_diary_entry/{created_user}",
                        json={"entry_date": "2026-01-01", "content": "private"}).status_code == 200

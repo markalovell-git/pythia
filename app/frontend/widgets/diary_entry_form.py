@@ -1,17 +1,28 @@
 import re
 
-from PyQt6.QtCore import Qt, QDate, QTime, pyqtSignal
+from PyQt6.QtCore import QDate, Qt, QTime, pyqtSignal
 from PyQt6.QtGui import QColor
 from PyQt6.QtWidgets import (
-    QWidget, QFormLayout, QVBoxLayout, QHBoxLayout, QLineEdit, QTextEdit,
-    QPushButton, QCheckBox, QColorDialog,
-    QDateEdit, QTimeEdit, QMessageBox, QScrollArea, QFrame,
+    QCheckBox,
+    QColorDialog,
+    QDateEdit,
+    QFormLayout,
+    QFrame,
+    QHBoxLayout,
+    QLineEdit,
+    QMessageBox,
+    QPushButton,
+    QScrollArea,
+    QTextEdit,
+    QTimeEdit,
+    QVBoxLayout,
+    QWidget,
 )
 
+from app.common.constants import DIARY_CATEGORIES, category_display
 from app.frontend.models import diary_model, location_model
 from app.frontend.widgets.location_picker import LocationPicker
 from app.frontend.workers.api_worker import ApiWorker
-from app.common.constants import DIARY_CATEGORIES, category_display
 
 _DEFAULT_SEGMENT_COLOR = "255,0,0"
 

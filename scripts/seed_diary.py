@@ -153,7 +153,7 @@ def _run_via_api(args):
 # ── Direct-DB mode ───────────────────────────────────────────────────────────
 
 def _run_direct(args):
-    from app.common.database import SessionLocal, init_db, DiaryEntry, UserData
+    from app.common.database import DiaryEntry, SessionLocal, UserData, init_db
 
     init_db()
     db = SessionLocal()

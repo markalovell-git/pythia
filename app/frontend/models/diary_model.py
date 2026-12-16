@@ -1,5 +1,6 @@
 import re
 from dataclasses import dataclass, field
+
 from app.frontend import api_client
 
 _TIME_RE = re.compile(r"^(\d{1,2}):(\d{2})$")

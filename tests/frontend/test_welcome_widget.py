@@ -1,8 +1,7 @@
 import pytest
 
-from app.frontend.widgets.welcome import WelcomeWidget
 from app.frontend.models.user_model import UserSummary
-
+from app.frontend.widgets.welcome import WelcomeWidget
 
 _USERS = [
     UserSummary(user_id="u1", username="jdoe", name="John Doe"),

@@ -2,7 +2,7 @@
 from fastapi import Depends, HTTPException
 from sqlalchemy.orm import Session
 
-from app.common.database import get_db, UserData
+from app.common.database import UserData, get_db
 
 
 def get_user_or_404(user_id: str, db: Session = Depends(get_db)) -> UserData:

@@ -1,5 +1,5 @@
-from fastapi import APIRouter, HTTPException
 import httpx
+from fastapi import APIRouter, HTTPException
 
 from app.astrology.geocode import geocode_location
 

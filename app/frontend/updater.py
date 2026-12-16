@@ -13,9 +13,9 @@ import shutil
 
 import httpx
 
-from app.version import get_version
 from app.common import runtime
 from app.common.logging_config import get_logger
+from app.version import get_version
 
 log = get_logger(__name__)
 

@@ -1,10 +1,10 @@
 import uuid
 
-from fastapi import APIRouter, HTTPException, Depends
+from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
-from app.common.database import get_db, Location
+from app.common.database import Location, get_db
 
 locations_router = APIRouter()
 
@@ -37,7 +37,7 @@ async def get_locations(q: str = "", db: Session = Depends(get_db)):
     query = db.query(Location)
     if q:
         query = query.filter(Location.name.ilike(f"%{q}%"))
-    return [_location_response(l) for l in query.order_by(Location.name).all()]
+    return [_location_response(loc) for loc in query.order_by(Location.name).all()]
 
 
 @locations_router.post("/locations")

@@ -1,5 +1,11 @@
 import pytest
-from app.astrology.scoring import score_transit, categorize, get_timescale, DEFAULT_CONFIG
+
+from app.astrology.scoring import (
+    DEFAULT_CONFIG,
+    categorize,
+    get_timescale,
+    score_transit,
+)
 
 
 def _score(tp, np, asp, orb, applying=True, speed=None, house=None, ruler=None):

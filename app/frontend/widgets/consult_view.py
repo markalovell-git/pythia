@@ -1,19 +1,29 @@
 from datetime import datetime
+
 from PyQt6.QtCore import Qt, QTimer
-from PyQt6.QtGui import QTextCursor, QTextBlockFormat
+from PyQt6.QtGui import QTextBlockFormat, QTextCursor
 from PyQt6.QtWidgets import (
-    QWidget, QVBoxLayout, QHBoxLayout, QLabel, QPushButton,
-    QSplitter, QScrollArea, QLineEdit, QFrame, QTextBrowser,
-    QGroupBox, QMessageBox,
+    QFrame,
+    QGroupBox,
+    QHBoxLayout,
+    QLabel,
+    QLineEdit,
+    QMessageBox,
+    QPushButton,
+    QScrollArea,
+    QSplitter,
+    QTextBrowser,
+    QVBoxLayout,
+    QWidget,
 )
 
 from app.frontend import api_client
 from app.frontend.models import chart_model, user_model
 from app.frontend.models.chart_model import ChartData, TransitData, TransitWindowResult
 from app.frontend.models.user_model import UserDetail
+from app.frontend.services import llm_client
 from app.frontend.workers.api_worker import ApiWorker
 from app.frontend.workers.stream_worker import StreamWorker
-from app.frontend.services import llm_client
 
 _ASPECT_ABBR = {
     "conjunction": "☌",

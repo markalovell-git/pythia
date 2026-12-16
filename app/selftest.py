@@ -22,7 +22,7 @@ def _check_encrypted_db() -> None:
     from sqlalchemy import create_engine, text
     from sqlalchemy.pool import QueuePool
 
-    from app.common.database import Base, _SQLITE_MAGIC  # pulls in the ORM models
+    from app.common.database import _SQLITE_MAGIC, Base  # pulls in the ORM models
 
     key = os.urandom(32).hex()
     with tempfile.TemporaryDirectory() as d:
@@ -49,16 +49,16 @@ def _check_encrypted_db() -> None:
 def _check_keyring() -> str:
     """Import the backends listed as hidden imports; report the active one."""
     import keyring
-    import keyring.backends.SecretService  # noqa: F401
     import keyring.backends.kwallet  # noqa: F401
+    import keyring.backends.SecretService  # noqa: F401
     return type(keyring.get_keyring()).__name__
 
 
 def run() -> int:
     try:
-        from app.version import get_version
-        from app.common import runtime
         from app.astrology.chart import compute_planet_positions
+        from app.common import runtime
+        from app.version import get_version
 
         positions = compute_planet_positions(
             datetime(2000, 1, 1, 12, tzinfo=timezone.utc), "tropical"

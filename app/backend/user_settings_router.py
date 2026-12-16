@@ -1,16 +1,20 @@
-from fastapi import APIRouter, HTTPException, Depends
+from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
-from app.common import secrets
 from app.backend.dependencies import get_user_or_404
-from app.common.database import get_db, UserData, UserSettings, NatalChart
+from app.common import secrets
 from app.common.constants import (
-    VALID_ZODIAC_SYSTEMS, VALID_HOUSE_SYSTEMS, VALID_AI_PROVIDERS,
+    DEFAULT_ANTHROPIC_MODEL,
+    DEFAULT_OLLAMA_MODEL,
+    DEFAULT_OLLAMA_URL,
+    DEFAULT_OPENAI_MODEL,
+    VALID_AI_PROVIDERS,
+    VALID_HOUSE_SYSTEMS,
+    VALID_ZODIAC_SYSTEMS,
     placidus_latitude_error,
-    DEFAULT_ANTHROPIC_MODEL, DEFAULT_OPENAI_MODEL,
-    DEFAULT_OLLAMA_MODEL, DEFAULT_OLLAMA_URL,
 )
+from app.common.database import NatalChart, UserData, UserSettings, get_db
 
 user_settings_router = APIRouter()
 

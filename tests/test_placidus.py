@@ -1,12 +1,12 @@
 """Unit tests for the Placidus house system algorithm and dispatching."""
-import pytest
 from datetime import datetime, timezone
+
+import pytest
 
 from app.astrology.chart import (
     compute_natal_chart,
     compute_placidus_cusps,
 )
-
 
 # London 1990-01-01 12:00 UTC — within ephemeris range (1900-2053). Mid-latitude winter chart
 # that exercises non-trivial Placidus skew. Manually verified: ASC=Aries 25°, MC=Capricorn 10°.

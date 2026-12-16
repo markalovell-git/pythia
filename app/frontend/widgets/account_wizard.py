@@ -1,15 +1,25 @@
 from PyQt6.QtCore import QDate, QTime
 from PyQt6.QtWidgets import (
-    QWizard, QWizardPage, QVBoxLayout, QHBoxLayout, QFormLayout,
-    QLabel, QLineEdit, QPushButton, QCalendarWidget, QTimeEdit,
-    QMessageBox, QRadioButton, QButtonGroup,
+    QButtonGroup,
+    QCalendarWidget,
+    QFormLayout,
+    QHBoxLayout,
+    QLabel,
+    QLineEdit,
+    QMessageBox,
+    QPushButton,
+    QRadioButton,
+    QTimeEdit,
+    QVBoxLayout,
+    QWizard,
+    QWizardPage,
 )
 
-from app.frontend.models import user_model
-from app.frontend import api_client
-from app.frontend.workers.api_worker import ApiWorker
 from app.common.constants import placidus_latitude_error
 from app.common.logging_config import get_logger
+from app.frontend import api_client
+from app.frontend.models import user_model
+from app.frontend.workers.api_worker import ApiWorker
 
 log = get_logger(__name__)
 

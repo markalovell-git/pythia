@@ -1,4 +1,5 @@
 from dataclasses import dataclass
+
 from app.frontend import api_client
 
 

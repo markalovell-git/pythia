@@ -1,5 +1,6 @@
-import pytest
 from unittest.mock import patch
+
+import pytest
 
 MOCK_POSITIONS = {
     "Sun": {"longitude": 84.50, "sign": "Gemini", "degree": 24.50},

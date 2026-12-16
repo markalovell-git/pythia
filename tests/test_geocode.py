@@ -1,4 +1,5 @@
 from unittest.mock import patch
+
 import httpx
 
 MOCK_GEOCODE_RESULT = {

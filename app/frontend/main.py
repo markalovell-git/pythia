@@ -1,21 +1,23 @@
 import os
 import sys
 import time
-from PyQt6.QtWidgets import QApplication, QSplashScreen, QLabel, QMessageBox
-from PyQt6.QtCore import Qt, QSettings
-from PyQt6.QtGui import QPixmap, QPalette, QColor
 
-from app.common.logging_config import setup_logging, get_logger
-from app.common.config import BACKEND_STARTUP_TIMEOUT
+from PyQt6.QtCore import QSettings, Qt
+from PyQt6.QtGui import QColor, QPalette, QPixmap
+from PyQt6.QtWidgets import QApplication, QLabel, QMessageBox, QSplashScreen
+
 from app.common import runtime
+from app.common.config import BACKEND_STARTUP_TIMEOUT
+from app.common.logging_config import get_logger, setup_logging
 from app.version import get_version
+
 setup_logging()
 log = get_logger(__name__)
 
+# Imported after setup_logging() so modules that log at import get the config
+# (E402 is ignored for this file in pyproject.toml).
+from app.frontend import api_client, desktop_integration, updater
 from app.frontend.workers.backend_worker import BackendWorker
-from app.frontend import api_client
-from app.frontend import updater
-from app.frontend import desktop_integration
 
 
 def _wait_for_backend(backend: BackendWorker, timeout: float) -> bool:
@@ -207,8 +209,8 @@ def main():
 
     _maybe_offer_desktop_integration()
 
-    from app.frontend.widgets.welcome import WelcomeWidget
     from app.frontend.main_window import MainWindow
+    from app.frontend.widgets.welcome import WelcomeWidget
 
     welcome: WelcomeWidget | None = None
     main_win: MainWindow | None = None
@@ -236,8 +238,9 @@ def main():
         log.debug("sign_in: MainWindow shown")
 
     def open_wizard():
-        from app.frontend.widgets.account_wizard import AccountWizard
         from PyQt6.QtWidgets import QDialog
+
+        from app.frontend.widgets.account_wizard import AccountWizard
         log.debug("open_wizard: starting")
         wizard = AccountWizard(welcome)
         result = wizard.exec()

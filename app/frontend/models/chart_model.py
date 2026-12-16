@@ -1,6 +1,7 @@
 from dataclasses import dataclass
-from app.frontend import api_client
+
 from app.common.astro_utils import house_number as get_house_number  # noqa: F401 — re-exported
+from app.frontend import api_client
 
 _ANGLE_NAMES = {"ASC", "DSC", "MC", "IC"}
 

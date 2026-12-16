@@ -1,12 +1,18 @@
 from PyQt6.QtCore import Qt, pyqtSignal
 from PyQt6.QtWidgets import (
-    QWidget, QHBoxLayout, QVBoxLayout, QLabel, QPushButton, QComboBox, QCompleter,
+    QComboBox,
+    QCompleter,
+    QHBoxLayout,
+    QLabel,
+    QPushButton,
+    QVBoxLayout,
+    QWidget,
 )
 
+from app.common.logging_config import get_logger
 from app.frontend import api_client
 from app.frontend.models import location_model
 from app.frontend.workers.api_worker import ApiWorker
-from app.common.logging_config import get_logger
 
 log = get_logger(__name__)
 

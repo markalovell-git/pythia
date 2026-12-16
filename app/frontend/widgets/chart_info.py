@@ -7,14 +7,24 @@ state; these functions never touch widgets.
 """
 from dataclasses import dataclass, field
 
-from app.frontend.models import chart_model
 from app.frontend.data.interpretations import (
-    natal_aspect_text, planet_in_sign_text, planet_in_house_text,
-    transit_in_sign_text, sky_aspect_text, transit_to_natal_text,
+    natal_aspect_text,
+    planet_in_house_text,
+    planet_in_sign_text,
+    sky_aspect_text,
+    transit_in_sign_text,
+    transit_to_natal_text,
 )
+from app.frontend.models import chart_model
 from app.frontend.widgets.chart_wheel import (
-    PLANET_GLYPHS, PLANET_COLORS, ANGLE_NAMES, HOUSE_NUMERALS,
-    SIGN_GLYPHS, SIGN_NAMES, ASPECT_COLORS, COLOR_LOCK,
+    ANGLE_NAMES,
+    ASPECT_COLORS,
+    COLOR_LOCK,
+    HOUSE_NUMERALS,
+    PLANET_COLORS,
+    PLANET_GLYPHS,
+    SIGN_GLYPHS,
+    SIGN_NAMES,
 )
 
 TRANSIT_BADGE_COLORS = {
@@ -336,8 +346,8 @@ def transit_info_html(ctx: InfoContext, name: str) -> str | None:
         f"{lock_badge}"
         f"<p style='font-size:24px; color:{color}; margin:0 0 4px 0;'>{glyph} <b>{name}</b></p>"
         f"<p style='color:#7070a0; margin:0 0 4px 0; font-size:13px;'>{pos.sign} {pos.degree:.2f}°{house_str}</p>"
-        + (f"<p style='color:#cc3333; margin:0 0 4px 0; font-size:11px; letter-spacing:1px;'>℞ RETROGRADE</p>" if pos.retrograde and name not in ("North Node", "South Node") else "")
-        + f"<p style='color:#4466aa; margin:0 0 10px 0; font-size:11px; letter-spacing:1px;'>TRANSIT PLANET</p>"
+        + ("<p style='color:#cc3333; margin:0 0 4px 0; font-size:11px; letter-spacing:1px;'>℞ RETROGRADE</p>" if pos.retrograde and name not in ("North Node", "South Node") else "")
+        + "<p style='color:#4466aa; margin:0 0 10px 0; font-size:11px; letter-spacing:1px;'>TRANSIT PLANET</p>"
         f"<p style='color:#a0a0c0; margin:0 0 8px 0; font-size:14px; line-height:1.6;'>{description}</p>"
         f"{placement_section}"
         f"{transit_section}"

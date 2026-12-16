@@ -1,5 +1,5 @@
 from PyQt6.QtCore import Qt
-from PyQt6.QtWidgets import QDialog, QVBoxLayout, QTextBrowser, QPushButton
+from PyQt6.QtWidgets import QDialog, QPushButton, QTextBrowser, QVBoxLayout
 
 from app.version import get_version
 

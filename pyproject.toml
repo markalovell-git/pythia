@@ -33,11 +33,25 @@ include = ["app*"]
 
 [dependency-groups]
 dev = [
-    "black>=25.11.0",
-    "isort>=6.1.0",
-    "mypy>=1.19.1",
     "pyinstaller>=6.10",
     "pytest>=8.4.2",
     "pytest-qt>=4.4.0",
+    "ruff>=0.17.7",
     "watchdog>=6.0.0",
 ]
+
+[tool.ruff]
+src = ["."]
+
+[tool.ruff.lint]
+# pycodestyle errors/warnings, pyflakes, import sorting. Line length is not
+# enforced: long HTML/text literals are deliberate.
+select = ["E", "W", "F", "I"]
+ignore = ["E501"]
+
+[tool.ruff.lint.per-file-ignores]
+# Imports deliberately follow setup_logging().
+"app/frontend/main.py" = ["E402"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["app", "tests"]

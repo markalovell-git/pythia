@@ -1,4 +1,5 @@
-from typing import Callable, Any
+from typing import Any, Callable
+
 from PyQt6.QtCore import QThread, pyqtSignal
 
 from app.common.logging_config import get_logger

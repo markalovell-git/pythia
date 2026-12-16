@@ -1,9 +1,15 @@
-from datetime import datetime, timezone, timedelta
+from datetime import datetime, timedelta, timezone
 from unittest.mock import patch
-import pytest
-from app.astrology import chart
 
-from app.astrology.chart import compute_sky_aspects, _group_indices_to_windows, _build_transit_windows, _build_sky_windows
+import pytest
+
+from app.astrology import chart
+from app.astrology.chart import (
+    _build_sky_windows,
+    _build_transit_windows,
+    _group_indices_to_windows,
+    compute_sky_aspects,
+)
 
 MOCK_POSITIONS = {
     "Sun":     {"longitude": 84.50,  "sign": "Gemini",    "degree": 24.50},
@@ -77,8 +83,8 @@ def test_calculate_natal_chart_polar_latitude_placidus_returns_422(client):
     The API refuses to create this combination now, so simulate a row saved
     before that validation existed by setting the house system in the DB.
     """
-    from tests.conftest import TestingSessionLocal
     from app.common.database import UserSettings
+    from tests.conftest import TestingSessionLocal
 
     response = client.post("/api/submit_user_data", json={
         "username": "polaruser",
