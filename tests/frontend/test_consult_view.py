@@ -5,6 +5,7 @@ that streams canned chunks, so no model or backend is involved.
 """
 
 import threading
+import time
 
 import pytest
 from PyQt6.QtWidgets import QLabel, QMessageBox
@@ -108,6 +109,18 @@ def test_cached_readings_are_shown_without_calling_the_model(qtbot, view, mock_a
     assert _text(view._longer_scroll) == "cached longer_term"
     assert view._longer_generated_label.text() == "Generated 1 Dec 2026"
     assert llm.calls == []
+
+
+def test_cached_date_is_shown_in_local_time(qtbot, view, mock_api, monkeypatch):
+    # 03:00 UTC on 1 Dec is still 30 Nov in Chicago.
+    monkeypatch.setenv("TZ", "America/Chicago")
+    time.tzset()
+    try:
+        view._set_longer_generated_date("2026-12-01T03:00:00")
+        assert view._longer_generated_label.text() == "Generated 30 Nov 2026"
+    finally:
+        monkeypatch.undo()
+        time.tzset()
 
 
 def test_missing_cache_generates_and_stores_both_readings(qtbot, view, mock_api, llm):

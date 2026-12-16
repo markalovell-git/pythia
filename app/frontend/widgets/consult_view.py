@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, timezone
 
 from PyQt6.QtCore import Qt, QTimer
 from PyQt6.QtGui import QTextBlockFormat, QTextCursor
@@ -409,8 +409,9 @@ class ConsultView(QWidget):
     def _set_longer_generated_date(self, cached_at_iso: str | None = None):
         if cached_at_iso:
             try:
-                dt = datetime.fromisoformat(cached_at_iso)
-                label = dt.strftime("Generated %-d %b %Y")
+                # Stored as naive UTC; show it in local time, like a fresh one.
+                dt = datetime.fromisoformat(cached_at_iso).replace(tzinfo=timezone.utc)
+                label = dt.astimezone().strftime("Generated %-d %b %Y")
             except Exception:
                 label = f"Generated {cached_at_iso[:10]}"
         else:
