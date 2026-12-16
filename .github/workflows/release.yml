@@ -16,10 +16,10 @@ jobs:
   test:
     runs-on: ubuntu-22.04   # same image as the release build
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Install uv
-        uses: astral-sh/setup-uv@v5
+        uses: astral-sh/setup-uv@v10.4.2   # no floating major tags since v8
 
       - name: Install Qt runtime libraries
         # PyQt6 wheels bundle Qt but link against these system libraries;
@@ -45,10 +45,10 @@ jobs:
       contents: write       # to create the Release and upload the asset
     runs-on: ubuntu-22.04   # older glibc -> runs on a broad range of distros
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Install uv
-        uses: astral-sh/setup-uv@v5
+        uses: astral-sh/setup-uv@v10.4.2   # no floating major tags since v8
 
       - name: Sync dependencies
         run: uv sync
@@ -69,7 +69,7 @@ jobs:
         run: APPIMAGE_EXTRACT_AND_RUN=1 ./Pythia-x86_64.AppImage --selftest
 
       - name: Publish to Release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           files: Pythia-x86_64.AppImage
           fail_on_unmatched_files: true
