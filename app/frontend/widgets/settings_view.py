@@ -9,8 +9,7 @@ from app.frontend.models import chart_model, user_model
 from app.frontend.workers.api_worker import ApiWorker
 from app.frontend import desktop_integration
 from app.common.constants import (
-    VALID_ZODIAC_SYSTEMS, VALID_HOUSE_SYSTEMS,
-    DEFAULT_ANTHROPIC_MODEL, DEFAULT_OPENAI_MODEL,
+    VALID_ZODIAC_SYSTEMS, DEFAULT_ANTHROPIC_MODEL, DEFAULT_OPENAI_MODEL,
     DEFAULT_OLLAMA_MODEL, DEFAULT_OLLAMA_URL,
 )
 

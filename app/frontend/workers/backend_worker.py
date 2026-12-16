@@ -1,5 +1,5 @@
 import uvicorn
-from PyQt6.QtCore import QThread, pyqtSignal
+from PyQt6.QtCore import QThread
 
 from app.common.config import BACKEND_HOST, BACKEND_PORT
 from app.common.logging_config import get_logger
@@ -9,8 +9,6 @@ log = get_logger(__name__)
 
 class BackendWorker(QThread):
     """Runs the FastAPI/uvicorn server in a background thread."""
-
-    started_ok = pyqtSignal()
 
     def __init__(self):
         super().__init__()

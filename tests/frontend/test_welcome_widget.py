@@ -1,6 +1,4 @@
 import pytest
-from unittest.mock import patch
-from PyQt6.QtCore import Qt
 
 from app.frontend.widgets.welcome import WelcomeWidget
 from app.frontend.models.user_model import UserSummary

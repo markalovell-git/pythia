@@ -2,7 +2,7 @@ import os
 import sys
 import time
 from PyQt6.QtWidgets import QApplication, QSplashScreen, QLabel, QMessageBox
-from PyQt6.QtCore import Qt, QTimer, QSettings
+from PyQt6.QtCore import Qt, QSettings
 from PyQt6.QtGui import QPixmap, QPalette, QColor
 
 from app.common.logging_config import setup_logging, get_logger

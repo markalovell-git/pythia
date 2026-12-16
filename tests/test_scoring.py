@@ -1,4 +1,3 @@
-import math
 import pytest
 from app.astrology.scoring import score_transit, categorize, get_timescale, DEFAULT_CONFIG
 

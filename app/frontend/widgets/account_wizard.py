@@ -1,8 +1,8 @@
-from PyQt6.QtCore import Qt, pyqtSignal, QDate, QTime
+from PyQt6.QtCore import QDate, QTime
 from PyQt6.QtWidgets import (
     QWizard, QWizardPage, QVBoxLayout, QHBoxLayout, QFormLayout,
     QLabel, QLineEdit, QPushButton, QCalendarWidget, QTimeEdit,
-    QComboBox, QTextEdit, QMessageBox, QRadioButton, QButtonGroup,
+    QMessageBox, QRadioButton, QButtonGroup,
 )
 
 from app.frontend.models import user_model

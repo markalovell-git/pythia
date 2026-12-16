@@ -1,10 +1,9 @@
 from PyQt6.QtCore import Qt, QSettings
 from PyQt6.QtWidgets import (
     QMainWindow, QWidget, QHBoxLayout, QVBoxLayout,
-    QPushButton, QStackedWidget, QLabel, QSizePolicy,
+    QPushButton, QStackedWidget, QLabel,
 )
 
-from app.frontend import app_state
 from app.version import get_version
 from app.frontend.widgets.chart_view import ChartView
 from app.frontend.widgets.transit_view import TransitView
@@ -27,7 +26,6 @@ class MainWindow(QMainWindow):
         super().__init__()
         self._on_sign_out = on_sign_out
         self._user_id = user_id
-        app_state.state.current_user_id = user_id
         self.setWindowTitle(f"Pythia {get_version()}")
         self.setMinimumSize(1000, 700)
         self._build_ui(user_id)
@@ -150,7 +148,6 @@ class MainWindow(QMainWindow):
 
     def _on_sign_out_clicked(self):
         self._settings.setValue(f"geometry/{self._user_id}", self.saveGeometry())
-        app_state.state.current_user_id = None
         self.close()
         if self._on_sign_out:
             self._on_sign_out()

@@ -218,7 +218,3 @@ def get_locations(q: str = "") -> list:
 
 def create_location(payload: dict) -> dict:
     return _post("/locations", json=payload)
-
-
-def update_location(location_id: str, payload: dict) -> dict:
-    return _put(f"/locations/{location_id}", json=payload)

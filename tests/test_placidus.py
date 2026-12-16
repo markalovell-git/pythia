@@ -1,5 +1,4 @@
 """Unit tests for the Placidus house system algorithm and dispatching."""
-import math
 import pytest
 from datetime import datetime, timezone
 

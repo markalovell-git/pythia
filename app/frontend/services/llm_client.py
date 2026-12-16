@@ -9,7 +9,7 @@ import httpx
 
 from app.frontend.models.chart_model import (
     ChartData, TransitData, TransitWindowResult,
-    compute_natal_aspects, get_house_number, format_transit_dates, TransitWindow,
+    compute_natal_aspects, get_house_number,
 )
 from app.frontend.models.user_model import UserDetail
 

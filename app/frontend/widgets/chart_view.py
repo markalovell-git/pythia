@@ -19,7 +19,7 @@ from app.frontend.workers.api_worker import ApiWorker
 from app.frontend.data.interpretations import transit_to_natal_text
 from app.frontend.widgets import chart_info
 from app.frontend.widgets.chart_wheel import (
-    ZodiacWheel, PLANET_GLYPHS, PLANET_COLORS, ANGLE_NAMES, ASPECT_COLORS,
+    ZodiacWheel, PLANET_GLYPHS, PLANET_COLORS, ANGLE_NAMES,
 )
 from app.frontend.widgets.chart_info import TRANSIT_BADGE_COLORS
 
