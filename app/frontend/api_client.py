@@ -3,7 +3,7 @@ import httpx
 from app.common.config import BACKEND_HOST, BACKEND_PORT
 
 BASE_URL = f"http://{BACKEND_HOST}:{BACKEND_PORT}/api"
-_HEALTH_URL = f"http://{BACKEND_HOST}:{BACKEND_PORT}/health"
+HEALTH_URL = f"http://{BACKEND_HOST}:{BACKEND_PORT}/health"  # root, not under /api
 _TIMEOUT        = 10.0
 _HEALTH_TIMEOUT = 1.0   # shorter fast-fail timeout for the health check
 _IMPORT_TIMEOUT = 60.0  # a diary import writes every entry in one transaction
@@ -42,7 +42,7 @@ def _delete(path: str) -> dict:
 
 def health_check() -> bool:
     try:
-        httpx.get(_HEALTH_URL, timeout=_HEALTH_TIMEOUT).raise_for_status()
+        httpx.get(HEALTH_URL, timeout=_HEALTH_TIMEOUT).raise_for_status()
         return True
     except Exception:
         return False

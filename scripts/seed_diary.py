@@ -8,7 +8,7 @@ some not — so you can click through and confirm the order matches
 
 Two write modes:
 
-  --via-api  (default when the app/backend is running on 127.0.0.1:8000)
+  --via-api  (default when the app's backend is running; address from app/common/config.py)
       POSTs through the running backend. Use this while the app is open —
       it is the only mode guaranteed to hit the same database the running
       app has open, and it works from sandboxed shells whose filesystem
@@ -31,8 +31,8 @@ from datetime import date, datetime, timedelta
 
 import httpx
 
-_BASE_URL = "http://127.0.0.1:8000/api"
-_HEALTH_URL = "http://127.0.0.1:8000/health"  # health sits at the root, not under /api
+from app.frontend.api_client import BASE_URL as _BASE_URL
+from app.frontend.api_client import HEALTH_URL as _HEALTH_URL
 
 # Fixed namespace -> deterministic entry_ids in --direct mode, so re-running
 # replaces rather than duplicates. (The API assigns its own ids, so --via-api
@@ -109,7 +109,7 @@ def _api_clear_seeded(user_id: str) -> int:
 def _run_via_api(args):
     if not _api_available():
         sys.exit(
-            "Backend not reachable at 127.0.0.1:8000.\n"
+            f"Backend not reachable at {_HEALTH_URL}.\n"
             "Start the app first, or use --direct if the app is not running."
         )
     users = _api_users()
