@@ -13,6 +13,7 @@ def mock_api(monkeypatch):
         obj = getattr(api_client, name)
         if callable(obj) and not name.startswith("_"):
             m = MagicMock()
+            m.__name__ = name  # ApiWorker names its thread after the function
             monkeypatch.setattr(api_client, name, m)
             mocks[name] = m
     return mocks

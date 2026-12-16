@@ -64,7 +64,15 @@ class _BasicInfoPage(QWizardPage):
             self.username_status.setText("")
             self.completeChanged.emit()
             return
-        taken = user_model.username_exists(text)
+        try:
+            taken = user_model.username_exists(text)
+        except Exception as e:  # an exception escaping a Qt slot aborts the app
+            log.warning("username check failed: %s", e)
+            self._username_available = False
+            self.username_status.setText("Couldn't check the username; is the backend running?")
+            self.username_status.setStyleSheet("color: red;")
+            self.completeChanged.emit()
+            return
         self._username_available = not taken
         if taken:
             self.username_status.setText("Username already taken")
@@ -267,6 +275,7 @@ class AccountWizard(QWizard):
     """
 
     created_user_id: str | None = None
+    _pending: tuple[str, dict] | None = None  # (user_id, payload): created, chart not yet
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -305,9 +314,24 @@ class AccountWizard(QWizard):
         self._create_worker.start()
 
     def _create_profile(self, payload: dict) -> str:
-        log.debug("creating user %s", payload.get("username"))
-        user_id = user_model.create_user(payload)
-        log.debug("user created %s, calculating chart", user_id)
+        # On a retry after the chart step failed, the profile already exists:
+        # submitting it again would be refused (username taken), so only the
+        # chart is redone. If the user went Back and changed their details in
+        # between, the half-made profile is replaced instead.
+        user_id = None
+        if self._pending is not None:
+            pending_id, pending_payload = self._pending
+            if pending_payload == payload:
+                user_id = pending_id
+            else:
+                log.debug("details changed since %s was created; replacing it", pending_id)
+                user_model.delete_user(pending_id)
+                self._pending = None
+        if user_id is None:
+            log.debug("creating user %s", payload.get("username"))
+            user_id = user_model.create_user(payload)
+            self._pending = (user_id, payload)
+        log.debug("user %s, calculating chart", user_id)
         from app.frontend.models import chart_model
 
         chart_model.calculate_chart(user_id)
