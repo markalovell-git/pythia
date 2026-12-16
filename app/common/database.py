@@ -1,4 +1,3 @@
-import logging as _logging
 import os as _os
 from datetime import datetime, timezone
 
@@ -27,8 +26,9 @@ from app.common.constants import (
     DEFAULT_OLLAMA_URL,
     DEFAULT_OPENAI_MODEL,
 )
+from app.common.logging_config import get_logger
 
-_log = _logging.getLogger(__name__)
+_log = get_logger(__name__)
 
 _SQLITE_MAGIC = secrets.SQLITE_PLAINTEXT_MAGIC
 

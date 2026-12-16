@@ -11,7 +11,7 @@ from PyQt6.QtCore import QPointF, QRectF, Qt, pyqtSignal
 from PyQt6.QtGui import QBrush, QColor, QFont, QPainter, QPainterPath, QPen
 from PyQt6.QtWidgets import QCheckBox, QFrame, QSizePolicy, QVBoxLayout, QWidget
 
-from app.common.constants import ANGLE_NAMES
+from app.common.constants import ANGLE_NAMES, ZODIAC_SIGNS
 from app.frontend.models import chart_model
 
 PLANET_GLYPHS = {
@@ -79,20 +79,7 @@ TRANSIT_GLYPH_PX = 48  # approximate rendered pixel size at TRANSIT_GLYPH_PT
 CLUSTER_THRESHOLD_DEG = 8.0  # planets within this angle form a cluster
 STACK_STEP_FRACTION = 0.20  # step as fraction of natal zone width
 
-SIGN_NAMES = [
-    "Aries",
-    "Taurus",
-    "Gemini",
-    "Cancer",
-    "Leo",
-    "Virgo",
-    "Libra",
-    "Scorpio",
-    "Sagittarius",
-    "Capricorn",
-    "Aquarius",
-    "Pisces",
-]
+SIGN_NAMES = ZODIAC_SIGNS  # re-exported for chart_info
 
 ASPECT_COLORS = {
     "conjunction": "#FFD700",

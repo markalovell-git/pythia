@@ -2,6 +2,22 @@
 # positions dict, but drawn and scored differently.
 ANGLE_NAMES = frozenset({"ASC", "DSC", "MC", "IC"})
 
+# The twelve signs in zodiac order; sign index = int(longitude // 30).
+ZODIAC_SIGNS = (
+    "Aries",
+    "Taurus",
+    "Gemini",
+    "Cancer",
+    "Leo",
+    "Virgo",
+    "Libra",
+    "Scorpio",
+    "Sagittarius",
+    "Capricorn",
+    "Aquarius",
+    "Pisces",
+)
+
 VALID_ZODIAC_SYSTEMS = {"sidereal", "tropical"}
 DEFAULT_ZODIAC_SYSTEM = "sidereal"
 

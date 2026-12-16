@@ -9,6 +9,7 @@ from skyfield.framelib import ecliptic_frame
 from app.common import paths
 from app.common.astro_utils import ASPECTS, is_fixed_opposition
 from app.common.astro_utils import angular_difference as _angular_difference
+from app.common.constants import ZODIAC_SIGNS
 
 _DATA_DIR = paths.ephemeris_dir()
 _loader = Loader(str(_DATA_DIR))
@@ -24,21 +25,6 @@ PLANETS = [
     ("Uranus", "uranus barycenter"),
     ("Neptune", "neptune barycenter"),
     ("Pluto", "pluto barycenter"),
-]
-
-SIGNS = [
-    "Aries",
-    "Taurus",
-    "Gemini",
-    "Cancer",
-    "Leo",
-    "Virgo",
-    "Libra",
-    "Scorpio",
-    "Sagittarius",
-    "Capricorn",
-    "Aquarius",
-    "Pisces",
 ]
 
 # de421.bsp covers 1899-07-29 through 2053-10-09. The supported range sits a
@@ -233,7 +219,7 @@ def _placidus_one_cusp(
 
 
 def _longitude_to_sign(lon: float) -> tuple[str, float]:
-    sign = SIGNS[int(lon / 30) % 12]
+    sign = ZODIAC_SIGNS[int(lon / 30) % 12]
     degree = lon % 30
     return sign, round(degree, 4)
 

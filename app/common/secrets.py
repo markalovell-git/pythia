@@ -17,13 +17,13 @@ on the same disk — but they keep the app working on systems without a Secret
 Service daemon.
 """
 
-import logging
 import os
 from pathlib import Path
 
 from app.common import paths
+from app.common.logging_config import get_logger
 
-_log = logging.getLogger(__name__)
+_log = get_logger(__name__)
 
 # Header of a *plaintext* SQLite file; an encrypted (SQLCipher) file lacks it.
 SQLITE_PLAINTEXT_MAGIC = b"SQLite format 3\x00"

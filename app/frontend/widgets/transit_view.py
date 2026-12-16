@@ -13,15 +13,9 @@ from PyQt6.QtWidgets import (
 )
 
 from app.frontend.models import chart_model
+from app.frontend.widgets.chart_info import TRANSIT_BADGE_COLORS
 from app.frontend.widgets.chart_wheel import ASPECT_COLORS
 from app.frontend.workers.api_worker import ApiWorker
-
-_CATEGORY_COLORS = {
-    "major": "#ffd700",
-    "notable": "#44bb88",
-    "minor": "#7070a0",
-    "background": "#444444",
-}
 
 _SIGNIFICANT_CATEGORIES = {"major", "notable"}
 
@@ -158,7 +152,7 @@ class TransitView(QWidget):
         self.table.setRowCount(len(data.transits))
         for row, t in enumerate(data.transits):
             clr = ASPECT_COLORS.get(t.aspect)
-            cat_clr = _CATEGORY_COLORS.get(t.category, "#888")
+            cat_clr = TRANSIT_BADGE_COLORS.get(t.category, "#888")
             self.table.setItem(row, 0, _table_cell(t.transit_planet))
             self.table.setItem(row, 1, _table_cell(t.aspect.title(), clr))
             self.table.setItem(row, 2, _table_cell(t.natal_planet))
