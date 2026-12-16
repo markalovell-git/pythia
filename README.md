@@ -64,6 +64,8 @@ update. To build the AppImage locally instead: `bash scripts/build_appimage.sh`.
 uv run pytest
 ```
 
+CI runs the same suite on every push to `main` (and before every release).
+
 ## Dev setup
 
 ```
