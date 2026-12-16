@@ -236,3 +236,24 @@ def test_list_users_after_delete(client, created_user):
     assert len(client.get("/api/list_users").json()) == 1
     client.delete(f"/api/delete_user/{created_user}")
     assert client.get("/api/list_users").json() == []
+
+
+def test_delete_user_removes_diary_chat_and_consult_cache(client, created_user):
+    from tests.conftest import TestingSessionLocal
+    from app.common.database import DiaryEntry, ChatMessage, ConsultCache
+
+    assert client.post(f"/api/create_diary_entry/{created_user}",
+                       json={"entry_date": "2026-01-01", "content": "private"}).status_code == 200
+    assert client.post(f"/api/chat_history/{created_user}",
+                       json={"role": "user", "content": "hi"}).status_code == 200
+    assert client.put(f"/api/consult_cache/{created_user}/today",
+                      json={"content": "c"}).status_code == 200
+
+    assert client.delete(f"/api/delete_user/{created_user}").status_code == 200
+
+    db = TestingSessionLocal()
+    try:
+        for model in (DiaryEntry, ChatMessage, ConsultCache):
+            assert db.query(model).filter(model.user_id == created_user).count() == 0, model.__name__
+    finally:
+        db.close()

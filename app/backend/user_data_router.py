@@ -6,7 +6,9 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 import uuid
 
 from app.common import secrets
-from app.common.database import get_db, UserData, UserSettings, NatalChart
+from app.common.database import (
+    get_db, UserData, UserSettings, NatalChart, DiaryEntry, ChatMessage, ConsultCache,
+)
 from app.common.constants import (
     DEFAULT_ZODIAC_SYSTEM, DEFAULT_HOUSE_SYSTEM, VALID_HOUSE_SYSTEMS,
 )
@@ -140,6 +142,11 @@ async def delete_user(user_id: str, db: Session = Depends(get_db)):
     record = db.query(UserData).filter(UserData.user_id == user_id).first()
     if not record:
         raise HTTPException(status_code=404, detail="User not found")
+    # SQLite does not enforce the user_id foreign keys (no PRAGMA foreign_keys),
+    # and only settings/natal_chart cascade through the ORM, so remove the
+    # user's other rows explicitly. Same transaction: all of it or none of it.
+    for model in (DiaryEntry, ChatMessage, ConsultCache):
+        db.query(model).filter(model.user_id == user_id).delete()
     db.delete(record)
     db.commit()
     for provider in ("anthropic", "openai"):
