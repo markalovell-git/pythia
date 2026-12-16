@@ -54,8 +54,8 @@ git tag v0.1.3
 git push && git push --tags
 ```
 
-GitHub Actions builds `Pythia-x86_64.AppImage`, smoke-tests it, and attaches it
-to the `v0.1.3` Release; installed copies detect the new tag and offer it as an
+GitHub Actions runs the test suite, then builds `Pythia-x86_64.AppImage`,
+smoke-tests it (`--selftest`), and attaches it to the `v0.1.3` Release; installed copies detect the new tag and offer it as an
 update. To build the AppImage locally instead: `bash scripts/build_appimage.sh`.
 
 ## Test
