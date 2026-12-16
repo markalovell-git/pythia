@@ -14,7 +14,7 @@ from app.common.constants import (
 
 _log = _logging.getLogger(__name__)
 
-_SQLITE_MAGIC = b"SQLite format 3\x00"  # header of a *plaintext* SQLite file
+_SQLITE_MAGIC = secrets.SQLITE_PLAINTEXT_MAGIC
 
 # Fetched lazily (and once) so importing this module never touches the keyring.
 _db_key_cached: str | None = None

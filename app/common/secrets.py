@@ -24,6 +24,9 @@ from app.common import paths
 
 _log = logging.getLogger(__name__)
 
+# Header of a *plaintext* SQLite file; an encrypted (SQLCipher) file lacks it.
+SQLITE_PLAINTEXT_MAGIC = b"SQLite format 3\x00"
+
 _SERVICE = "Pythia"
 _ENC_PREFIX = "enc:"
 _DB_KEY_NAME = "database"
@@ -116,11 +119,36 @@ def _db_keyfile_path() -> Path:
     return paths.data_dir() / ".dbkey"
 
 
+class DBKeyMissingError(RuntimeError):
+    """An encrypted database exists but its key is nowhere to be found."""
+
+
+def _new_db_key() -> str:
+    """A fresh key — refused while an encrypted database already exists.
+
+    The database is unreadable without its original key, so minting a new one
+    for an existing encrypted file can never help: it would only open the file
+    with the wrong key and, once saved, keep doing so on every later start.
+    """
+    db = paths.db_path()
+    if db.exists() and db.stat().st_size > 0:
+        with open(db, "rb") as f:
+            encrypted = f.read(16) != SQLITE_PLAINTEXT_MAGIC
+        if encrypted:
+            raise DBKeyMissingError(
+                f"The database at {db} is encrypted, but its key was not found in "
+                f"the OS keyring or in {_db_keyfile_path()}. Not creating a new "
+                f"key, which would lock the database. Make sure the keyring is "
+                f"unlocked and available, then restart Pythia."
+            )
+    return os.urandom(32).hex()
+
+
 def _read_or_create_db_keyfile() -> str:
     keyfile = _db_keyfile_path()
     if keyfile.exists():
         return keyfile.read_text().strip()
-    key = os.urandom(32).hex()
+    key = _new_db_key()
     keyfile.touch(mode=0o600, exist_ok=True)
     keyfile.chmod(0o600)
     keyfile.write_text(key)
@@ -133,6 +161,9 @@ def get_db_key() -> str:
     Keyring first, ``.dbkey`` file fallback. A file-stored key is promoted into
     the keyring (and the file removed) once a keyring becomes available, so the
     key never lives in two places.
+
+    Raises DBKeyMissingError rather than create a key when an encrypted
+    database already exists (e.g. the keyring is locked or was reset).
     """
     if keyring_enabled:
         try:
@@ -147,9 +178,11 @@ def get_db_key() -> str:
                 keyfile.unlink()
                 _log.info("Promoted DB key from file into the OS keyring")
             else:
-                key = os.urandom(32).hex()
+                key = _new_db_key()
                 keyring.set_password(_SERVICE, _DB_KEY_NAME, key)
             return key
+        except DBKeyMissingError:
+            raise
         except Exception as e:
             _log.info("Keyring unavailable (%s); using DB key file", e)
     return _read_or_create_db_keyfile()

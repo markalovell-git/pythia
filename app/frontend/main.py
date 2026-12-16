@@ -18,11 +18,13 @@ from app.frontend import updater
 from app.frontend import desktop_integration
 
 
-def _wait_for_backend(timeout: float = 10.0) -> bool:
+def _wait_for_backend(backend: BackendWorker, timeout: float) -> bool:
     deadline = time.monotonic() + timeout
     while time.monotonic() < deadline:
         if api_client.health_check():
             return True
+        if backend.isFinished():  # died during startup: no point waiting it out
+            return False
         time.sleep(0.1)
     return False
 
@@ -192,9 +194,12 @@ def main():
     splash.show()
     app.processEvents()
 
-    if not _wait_for_backend(BACKEND_STARTUP_TIMEOUT):
+    if not _wait_for_backend(backend, BACKEND_STARTUP_TIMEOUT):
         splash.close()
-        QMessageBox.critical(None, "Startup Error", "Backend failed to start.")
+        message = "Backend failed to start."
+        if backend.startup_error:
+            message += f"\n\n{backend.startup_error}"
+        QMessageBox.critical(None, "Startup Error", message)
         backend.stop()
         sys.exit(1)
 

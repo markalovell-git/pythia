@@ -16,6 +16,9 @@ class BackendWorker(QThread):
         super().__init__()
         self.setObjectName("BackendWorker")
         self.server = None
+        # Set when init_db() fails, so the GUI can show why instead of a
+        # generic "failed to start" after the health-check timeout.
+        self.startup_error: str | None = None
 
     def run(self):
         log.debug("BackendWorker starting uvicorn")
@@ -23,7 +26,12 @@ class BackendWorker(QThread):
         # frozen PyInstaller build statically pulls in the backend package.
         from app.backend.main import app as fastapi_app
         from app.common.database import init_db
-        init_db()
+        try:
+            init_db()
+        except Exception as e:
+            log.exception("Database initialisation failed")
+            self.startup_error = str(e) or type(e).__name__
+            return
         config = uvicorn.Config(
             fastapi_app,
             host=BACKEND_HOST,

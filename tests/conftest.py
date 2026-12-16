@@ -5,7 +5,7 @@ from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
 from app.backend.main import app
-from app.common import secrets
+from app.common import paths, secrets
 from app.common.database import Base, get_db
 
 # In-memory, one shared connection (StaticPool) so every session sees the same
@@ -37,8 +37,10 @@ def setup_db():
 def isolated_secrets(tmp_path, monkeypatch):
     """Keep test API keys out of the user's real keyring and data dir.
 
-    Forces the Fernet-fallback path with a throwaway key file.
+    Forces the Fernet-fallback path with a throwaway key file, and points the
+    database path at tmp_path so nothing ever looks at the user's real DB.
     """
+    monkeypatch.setattr(paths, "db_path", lambda: tmp_path / "pythia.db")
     monkeypatch.setattr(secrets, "keyring_enabled", False)
     monkeypatch.setattr(secrets, "_keyfile_path", lambda: tmp_path / ".keyfile")
     monkeypatch.setattr(secrets, "_db_keyfile_path", lambda: tmp_path / ".dbkey")
