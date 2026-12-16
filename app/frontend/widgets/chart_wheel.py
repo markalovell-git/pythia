@@ -217,13 +217,24 @@ def _assign_radii(
 ) -> dict:
     """Return {name: radius} with conjunct planets zigzag-stacked in the natal zone."""
     sorted_planets = sorted(positions.items(), key=lambda x: x[1].longitude)
+    # Start the sweep just after the widest empty arc, so a cluster straddling
+    # 0° Aries (say 359° and 1°) is kept together instead of split at the ends.
+    if len(sorted_planets) > 1:
+        lons = [p.longitude for _, p in sorted_planets]
+        gap_before = [(lons[k] - lons[k - 1]) % 360 for k in range(len(lons))]
+        start = max(range(len(lons)), key=gap_before.__getitem__)
+        sorted_planets = sorted_planets[start:] + sorted_planets[:start]
+
+    def arc(a, b) -> float:  # degrees forward from a to b
+        return (b[1].longitude - a[1].longitude) % 360
+
     radii = {}
     i = 0
     while i < len(sorted_planets):
         cluster = [sorted_planets[i]]
         j = i + 1
         while j < len(sorted_planets):
-            if sorted_planets[j][1].longitude - sorted_planets[i][1].longitude <= cluster_threshold:
+            if arc(sorted_planets[i], sorted_planets[j]) <= cluster_threshold:
                 cluster.append(sorted_planets[j])
                 j += 1
             else:
@@ -513,11 +524,20 @@ class ZodiacWheel(QWidget):
         st = self._compute_paint_state()
         self._scale = g.scale
 
+        # Hit targets are re-recorded by whichever layers paint this time, so a
+        # layer that's hidden (or has no data) leaves nothing to hover or click.
+        for targets in (
+            self._planet_positions,
+            self._transit_positions,
+            self._sign_positions,
+            self._house_positions,
+        ):
+            targets.clear()
+
         self._paint_zodiac_band(painter, g)
         self._paint_sign_glyphs(painter, g, st)
         self._paint_ticks_and_inner_rings(painter, g)
 
-        self._planet_positions.clear()
         if st.houses_on:
             self._paint_house_band(painter, g, st)
         self._paint_angle_axes(painter, g, st)
@@ -665,7 +685,6 @@ class ZodiacWheel(QWidget):
         label_r = (g.radius_zodiac_outer + g.radius_zodiac_inner) / 2
         sign_px = SIGN_GLYPH_PX * g.scale
         half_sign = sign_px / 2
-        self._sign_positions.clear()
         for i, glyph in enumerate(SIGN_GLYPHS):
             name = SIGN_NAMES[i]
             angle = i * 30 + 15
@@ -752,7 +771,6 @@ class ZodiacWheel(QWidget):
         label_r_band = (g.radius_cosmos + g.radius_house_outer) / 2
         house_w, house_h = HOUSE_LABEL_W * g.scale, HOUSE_LABEL_H * g.scale
         house_halo = HOUSE_HIT_RADIUS * g.scale
-        self._house_positions.clear()
         for i, cusp_lon in enumerate(cusps):
             next_cusp = cusps[(i + 1) % 12]
             sector_span = (next_cusp - cusp_lon) % 360
@@ -1087,7 +1105,6 @@ class ZodiacWheel(QWidget):
             painter.drawLine(QPointF(tx, ty), QPointF(gx, gy))
 
         # Glyphs — normal color base + blue ghost overlay
-        self._transit_positions.clear()
         for name, pos in self._transits.positions.items():
             glyph = PLANET_GLYPHS.get(name, name[:2])
             gx, gy = _angle_to_xy(g.cx, g.cy, transit_radii[name], pos.longitude, g.rot)
