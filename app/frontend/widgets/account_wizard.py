@@ -17,24 +17,12 @@ from PyQt6.QtWidgets import (
 
 from app.common.constants import placidus_latitude_error
 from app.common.logging_config import get_logger
+from app.common.timezones import timezone_at
 from app.frontend import api_client
 from app.frontend.models import user_model
 from app.frontend.workers.api_worker import ApiWorker
 
 log = get_logger(__name__)
-
-try:
-    from timezonefinder import TimezoneFinder
-
-    _tf = TimezoneFinder()
-
-    def _tz_from_coords(lat: float, lon: float) -> str | None:
-        return _tf.timezone_at(lat=lat, lng=lon)
-except ImportError:
-    _tf = None
-
-    def _tz_from_coords(lat: float, lon: float) -> str | None:
-        return None
 
 
 class _BasicInfoPage(QWizardPage):
@@ -168,7 +156,7 @@ class _LocationPage(QWizardPage):
         self._location_str = result["display_name"]
         self._lat = float(result["lat"])
         self._lon = float(result["lon"])
-        tz = _tz_from_coords(self._lat, self._lon)
+        tz = timezone_at(self._lat, self._lon)
         self._tz = tz or ""
         self.result_label.setText(f"Found: {self._location_str}")
         self.result_label.setStyleSheet("color: green;")

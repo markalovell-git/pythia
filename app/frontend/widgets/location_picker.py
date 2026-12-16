@@ -10,24 +10,12 @@ from PyQt6.QtWidgets import (
 )
 
 from app.common.logging_config import get_logger
+from app.common.timezones import timezone_at
 from app.frontend import api_client
 from app.frontend.models import location_model
 from app.frontend.workers.api_worker import ApiWorker
 
 log = get_logger(__name__)
-
-try:
-    from timezonefinder import TimezoneFinder
-
-    _tf = TimezoneFinder()
-
-    def _tz_from_coords(lat: float, lon: float) -> str | None:
-        return _tf.timezone_at(lat=lat, lng=lon)
-except ImportError:
-    _tf = None
-
-    def _tz_from_coords(lat: float, lon: float) -> str | None:
-        return None
 
 
 class LocationPicker(QWidget):
@@ -156,7 +144,7 @@ class LocationPicker(QWidget):
         name = result["display_name"]
         lat = float(result["lat"])
         lon = float(result["lon"])
-        tz = _tz_from_coords(lat, lon)
+        tz = timezone_at(lat, lon)
         self._save_worker = ApiWorker(location_model.create_location, name, lat, lon, tz)
         self._save_worker.result.connect(self._on_location_saved)
         self._save_worker.error.connect(self._on_geocode_error)

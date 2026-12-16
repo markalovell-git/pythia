@@ -68,9 +68,9 @@ def run() -> int:
         )
         assert "Sun" in positions, "Sun missing from computed positions"
 
-        from timezonefinder import TimezoneFinder
+        from app.common.timezones import timezone_at
 
-        tz = TimezoneFinder().timezone_at(lat=51.5074, lng=-0.1278)
+        tz = timezone_at(51.5074, -0.1278)
         assert tz, "timezone lookup returned nothing"
 
         _check_encrypted_db()
