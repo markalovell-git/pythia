@@ -56,6 +56,14 @@ class TestParseDiaryXml:
         ("2h", "12:01"),
         ("25:00", "12:01"),
         ("13:00pm", "12:01"),
+        # Boundaries: last valid value on each side, then first invalid one.
+        ("23:59", "23:59"),
+        ("24:00", "12:01"),
+        ("12:60", "12:01"),
+        ("1:00am", "01:00"),
+        ("11:59pm", "23:59"),
+        ("0:30pm", "12:01"),
+        ("0:30am", "12:01"),
     ])
     def test_time_normalised(self, raw, expected):
         entry = parse_diary_xml(_event(extra=f"<vt:time>{raw}</vt:time>\n"))[0]
