@@ -2,13 +2,19 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
+from sqlalchemy.pool import StaticPool
 
 from app.backend.main import app
 from app.common import secrets
 from app.common.database import Base, get_db
 
-TEST_DATABASE_URL = "sqlite:///./test.db"
-engine = create_engine(TEST_DATABASE_URL, connect_args={"check_same_thread": False})
+# In-memory, one shared connection (StaticPool) so every session sees the same
+# database. Never a file: a relative "./test.db" landed in whatever directory
+# pytest ran from, and fsyncing it on every create/drop made the suite ~40x
+# slower. The production engine (SQLCipher) is covered by tests/test_init_db.py.
+engine = create_engine(
+    "sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool
+)
 TestingSessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
 
