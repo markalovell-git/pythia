@@ -66,10 +66,6 @@ def get_user_by_username(username: str) -> dict | None:
     return _get(f"/get_user_by_username/{username}")
 
 
-def update_user_data(user_id: str, payload: dict) -> dict:
-    return _put(f"/update_user_data/{user_id}", json=payload)
-
-
 def delete_user(user_id: str) -> dict:
     return _delete(f"/delete_user/{user_id}")
 

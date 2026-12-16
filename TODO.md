@@ -32,6 +32,7 @@
     Tradeoffs for HYG approach: constellations span ~30° of ecliptic latitude, so you need a radial band (lat → radius) rather than a single ring, or accept squashed shapes. Also: in tropical mode the real constellation Aries sits ~24° into Pisces sign (precession). Treat the ring as an astronomical reference layer, not aligned to the labeled signs. Probably most natural as the most decorative option (Hevelius engravings per sign) unless we want the astronomy lesson.
 
 ## Time & Info Controls
+- [ ] **Edit profile screen** — let a user correct their name, birth date/time, timezone and birthplace after sign-up (today the only way is to delete the account and re-create it). The backend already supports it: `PUT /api/update_user_data/{user_id}` updates the record, enforces the Placidus latitude limit, and clears the cached natal chart so it's recomputed. The frontend needs an `api_client` call, a `user_model` function and a form (the account wizard's pages are a starting point); after saving, reload the chart and transit views.
 - [ ] **Natal info readout** — show name, birthplace, birthdate/time, lat/lon, and timezone somewhere visible (header bar above the chart or sidebar panel).
 - [ ] **Current transits list** — sorted list of active transit-to-natal aspects with orbs. The existing table shows transit *positions*; this should surface the actual aspects.
 - [ ] **Current date display** — prominently show the date the displayed transits are computed for (defaults to "now" but changes when scrubbing time).

@@ -49,10 +49,6 @@ def create_user(payload: dict) -> str:
     return raw["user_id"]
 
 
-def update_user(user_id: str, payload: dict) -> None:
-    api_client.update_user_data(user_id, payload)
-
-
 def delete_user(user_id: str) -> None:
     api_client.delete_user(user_id)
 
