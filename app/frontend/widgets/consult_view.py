@@ -351,7 +351,20 @@ class ConsultView(QWidget):
 
     # ── Cache-aware generation ────────────────────────────────────────────────
 
+    def _cancel_readings(self):
+        """Disconnect any reading still loading, so it can't write over a new one."""
+        for worker in (self._today_cache_worker, self._longer_cache_worker):
+            if worker is not None:
+                worker.cancel()
+        if self._today_worker is not None:
+            self._today_worker.cancel(self._on_today_stream_done)
+        if self._longer_worker is not None:
+            self._longer_worker.cancel(self._on_longer_stream_done)
+        self._today_cache_worker = self._longer_cache_worker = None
+        self._today_worker = self._longer_worker = None
+
     def _check_cache_then_generate(self, skip_cache: bool):
+        self._cancel_readings()
         self._today_done = False
         self._longer_done = False
         # Regen available as soon as data is loaded — don't hold it hostage to LLM completion

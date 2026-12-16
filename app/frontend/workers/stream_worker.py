@@ -24,8 +24,28 @@ class StreamWorker(QThread):
         self._system = system
         self._messages = messages
         self._think = think
+        self._cancelled = False
         _active.add(self)
         self.finished.connect(lambda: _active.discard(self))
+
+    def cancel(self, *slots) -> None:
+        """Stop streaming and emit nothing more.
+
+        The model call can't be interrupted mid-chunk, so the thread runs to
+        the next chunk and stops. Pass the caller's ``finished`` slots to
+        disconnect them too; ``finished`` itself still fires for cleanup.
+        """
+        self._cancelled = True
+        for sig in (self.chunk, self.error):
+            try:
+                sig.disconnect()
+            except TypeError:
+                pass
+        for slot in slots:
+            try:
+                self.finished.disconnect(slot)
+            except TypeError:
+                pass
 
     def run(self):
         provider = self._ai_settings.get("ai_provider", "ollama")
@@ -52,6 +72,9 @@ class StreamWorker(QThread):
                 messages=self._messages,
                 think=self._think,
             ):
+                if self._cancelled:
+                    return
                 self.chunk.emit(text)
         except Exception as e:
-            self.error.emit(str(e))
+            if not self._cancelled:
+                self.error.emit(str(e))
