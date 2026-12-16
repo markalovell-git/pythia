@@ -139,6 +139,26 @@ def test_missing_cache_generates_and_stores_both_readings(qtbot, view, mock_api,
     assert view._provider_label.text() == "Provider: Ollama (local)"
 
 
+def test_transit_bar_uses_the_shared_category_colours(qtbot, view, monkeypatch):
+    from app.frontend.models.chart_model import PlanetPosition, Transit
+    from app.frontend.widgets.chart_info import TRANSIT_BADGE_COLORS
+
+    p = PlanetPosition(longitude=0.0, sign="Aries", degree=0.0)
+    view._transits = TransitData(
+        date="2026-12-16",
+        transits=[
+            Transit("Saturn", "Sun", "square", 1.0, p, p, category="major"),
+            Transit("Mars", "Moon", "trine", 2.0, p, p, category="notable"),
+            Transit("Venus", "Mars", "sextile", 3.0, p, p, category="minor"),
+        ],
+    )
+    view._populate_transit_bar()
+    html = view._transit_bar.text()
+    assert f"color:{TRANSIT_BADGE_COLORS['major']};'>Saturn □ Sun" in html
+    assert f"color:{TRANSIT_BADGE_COLORS['notable']};'>Mars △ Moon" in html
+    assert "Venus" not in html  # only major and notable are shown
+
+
 def test_generation_waits_for_ai_settings(qtbot, view, llm, monkeypatch):
     # Generating before the settings arrive would silently use Ollama defaults
     # for a Claude/OpenAI user.

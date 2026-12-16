@@ -23,6 +23,7 @@ from app.frontend.models import chart_model, user_model
 from app.frontend.models.chart_model import ChartData, TransitData, TransitWindowResult
 from app.frontend.models.user_model import UserDetail
 from app.frontend.services import llm_client
+from app.frontend.widgets.chart_info import TRANSIT_BADGE_COLORS
 from app.frontend.workers.api_worker import ApiWorker
 from app.frontend.workers.stream_worker import StreamWorker
 
@@ -32,12 +33,6 @@ _ASPECT_ABBR = {
     "square": "□",
     "trine": "△",
     "opposition": "☍",
-}
-
-_CATEGORY_COLORS = {
-    "major": "#e8c060",
-    "notable": "#80c0e0",
-    "minor": "#8080aa",
 }
 
 _BROWSER_SS = "background-color: #0d0d1a; border: none; font-size: 15px; padding: 2px;"
@@ -341,7 +336,7 @@ class ConsultView(QWidget):
             if t.category not in ("major", "notable"):
                 continue
             abbr = _ASPECT_ABBR.get(t.aspect, t.aspect[:3])
-            color = _CATEGORY_COLORS.get(t.category, "#8080aa")
+            color = TRANSIT_BADGE_COLORS.get(t.category, "#888")
             parts.append(
                 f"<span style='color:{color};'>{t.transit_planet} {abbr} {t.natal_planet}</span>"
             )
