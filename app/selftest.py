@@ -10,6 +10,7 @@ gate.
 It never touches the user's own database or keyring: the database check uses a
 throwaway file and key in a temp directory.
 """
+
 import os
 import sys
 import tempfile
@@ -34,8 +35,9 @@ def _check_encrypted_db() -> None:
             return conn
 
         for _ in range(2):  # second pass reopens the existing encrypted file
-            engine = create_engine("sqlite://", module=sqlcipher3, creator=connect,
-                                   poolclass=QueuePool)
+            engine = create_engine(
+                "sqlite://", module=sqlcipher3, creator=connect, poolclass=QueuePool
+            )
             Base.metadata.create_all(bind=engine)
             with engine.connect() as conn:
                 count = conn.execute(text("SELECT count(*) FROM user_data")).scalar()
@@ -51,6 +53,7 @@ def _check_keyring() -> str:
     import keyring
     import keyring.backends.kwallet  # noqa: F401
     import keyring.backends.SecretService  # noqa: F401
+
     return type(keyring.get_keyring()).__name__
 
 
@@ -66,6 +69,7 @@ def run() -> int:
         assert "Sun" in positions, "Sun missing from computed positions"
 
         from timezonefinder import TimezoneFinder
+
         tz = TimezoneFinder().timezone_at(lat=51.5074, lng=-0.1278)
         assert tz, "timezone lookup returned nothing"
 

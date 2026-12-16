@@ -74,8 +74,9 @@ QPushButton:checked:hover {
 """
 
 
-def _save_entry(user_id: str, entry_id: str | None, payload: dict,
-                 location_text: str, destination_text: str) -> diary_model.DiaryEntry:
+def _save_entry(
+    user_id: str, entry_id: str | None, payload: dict, location_text: str, destination_text: str
+) -> diary_model.DiaryEntry:
     """Runs in a worker thread: create name-only locations for unresolved
     typed names, then create or update the entry."""
     if payload["location_id"] is None and location_text:
@@ -96,9 +97,9 @@ class DiaryEntryForm(QWidget):
     entry.
     """
 
-    saved = pyqtSignal(object)   # diary_model.DiaryEntry
-    deleted = pyqtSignal(str)    # entry_id
-    new_started = pyqtSignal()   # New clicked; form now in create mode for today
+    saved = pyqtSignal(object)  # diary_model.DiaryEntry
+    deleted = pyqtSignal(str)  # entry_id
+    new_started = pyqtSignal()  # New clicked; form now in create mode for today
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -369,7 +370,8 @@ class DiaryEntryForm(QWidget):
     def _on_new(self):
         if self.is_dirty():
             reply = QMessageBox.question(
-                self, "Discard Changes",
+                self,
+                "Discard Changes",
                 "Discard unsaved changes to this entry?",
                 QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.Cancel,
             )
@@ -382,7 +384,9 @@ class DiaryEntryForm(QWidget):
         if not self._entry:
             return
         reply = QMessageBox.question(
-            self, "Delete Entry", "Delete this diary entry?",
+            self,
+            "Delete Entry",
+            "Delete this diary entry?",
             QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.Cancel,
         )
         if reply != QMessageBox.StandardButton.Yes:

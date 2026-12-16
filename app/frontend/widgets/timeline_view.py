@@ -6,8 +6,8 @@ from PyQt6.QtGui import QBrush, QColor, QPainter, QPainterPath, QPen
 from PyQt6.QtWidgets import QLabel, QSizePolicy, QVBoxLayout, QWidget
 
 # Spiral geometry, as fractions of half the widget's shorter side.
-_R_START = 0.08   # radius where the first year begins (keeps it off the exact centre)
-_R_END = 0.90     # radius where the current year ends
+_R_START = 0.08  # radius where the first year begins (keeps it off the exact centre)
+_R_END = 0.90  # radius where the current year ends
 _POINTS_PER_LOOP = 180
 
 _COLOR_BG = QColor("#0d0d1a")
@@ -72,9 +72,10 @@ class _SpiralCanvas(QWidget):
         """Widget coordinates for t years along a spiral of `loops` years."""
         half = min(self.width(), self.height()) / 2
         r = half * (_R_START + (_R_END - _R_START) * (t / loops))
-        angle = 2 * math.pi * t - math.pi / 2   # t=0 at the top, clockwise
-        return QPointF(self.width() / 2 + r * math.cos(angle),
-                       self.height() / 2 + r * math.sin(angle))
+        angle = 2 * math.pi * t - math.pi / 2  # t=0 at the top, clockwise
+        return QPointF(
+            self.width() / 2 + r * math.cos(angle), self.height() / 2 + r * math.sin(angle)
+        )
 
     def dot_position(self, d: date) -> QPointF:
         first, loops = self._span()
@@ -119,12 +120,17 @@ class _SpiralCanvas(QWidget):
 
         painter.setPen(_COLOR_LABEL)
         if self._dates:
-            summary = (f"{first}–{first + loops - 1} · {len(self._dates)} "
-                       f"day{'s' if len(self._dates) != 1 else ''} with diary entries")
+            summary = (
+                f"{first}–{first + loops - 1} · {len(self._dates)} "
+                f"day{'s' if len(self._dates) != 1 else ''} with diary entries"
+            )
         else:
             summary = "No diary entries yet"
-        painter.drawText(self.rect().adjusted(0, 0, 0, -8),
-                         Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignBottom, summary)
+        painter.drawText(
+            self.rect().adjusted(0, 0, 0, -8),
+            Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignBottom,
+            summary,
+        )
 
 
 class TimelineView(QWidget):
@@ -147,6 +153,7 @@ class TimelineView(QWidget):
         self._user_id = user_id
         from app.frontend.models import diary_model
         from app.frontend.workers.api_worker import ApiWorker
+
         worker = ApiWorker(diary_model.dates_with_entries, user_id)
         worker.result.connect(self.canvas.set_dates)
         worker.start()

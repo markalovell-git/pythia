@@ -24,10 +24,18 @@ from app.common.database import NatalChart, UserData, get_db
 chart_router = APIRouter()
 
 _ASC_SIGN_RULERS = {
-    "Aries": "Mars", "Taurus": "Venus", "Gemini": "Mercury",
-    "Cancer": "Moon", "Leo": "Sun", "Virgo": "Mercury",
-    "Libra": "Venus", "Scorpio": "Pluto", "Sagittarius": "Jupiter",
-    "Capricorn": "Saturn", "Aquarius": "Uranus", "Pisces": "Neptune",
+    "Aries": "Mars",
+    "Taurus": "Venus",
+    "Gemini": "Mercury",
+    "Cancer": "Moon",
+    "Leo": "Sun",
+    "Virgo": "Mercury",
+    "Libra": "Venus",
+    "Scorpio": "Pluto",
+    "Sagittarius": "Jupiter",
+    "Capricorn": "Saturn",
+    "Aquarius": "Uranus",
+    "Pisces": "Neptune",
 }
 
 
@@ -52,7 +60,6 @@ def _parse_date_param(date: str | None) -> datetime | None:
     return dt.replace(tzinfo=timezone.utc) if dt.tzinfo is None else dt.astimezone(timezone.utc)
 
 
-
 @chart_router.post("/calculate_natal_chart/{user_id}")
 async def calculate_natal_chart(
     user_id: str,
@@ -62,8 +69,12 @@ async def calculate_natal_chart(
     settings = user.settings
     try:
         positions, cusps = compute_natal_chart(
-            user.birth_datetime, user.birth_timezone, settings.zodiac_system,
-            user.birth_lat, user.birth_lon, settings.house_system,
+            user.birth_datetime,
+            user.birth_timezone,
+            settings.zodiac_system,
+            user.birth_lat,
+            user.birth_lon,
+            settings.house_system,
         )
     except ValueError as e:
         raise HTTPException(status_code=422, detail=str(e)) from e
@@ -72,24 +83,26 @@ async def calculate_natal_chart(
     now = datetime.now(timezone.utc).replace(tzinfo=None)
     chart = db.query(NatalChart).filter(NatalChart.user_id == user_id).first()
     if chart:
-        chart.positions   = positions
+        chart.positions = positions
         chart.house_cusps = cusps
         chart.computed_at = now
     else:
-        db.add(NatalChart(
-            user_id=user_id,
-            computed_at=now,
-            positions=positions,
-            house_cusps=cusps,
-        ))
+        db.add(
+            NatalChart(
+                user_id=user_id,
+                computed_at=now,
+                positions=positions,
+                house_cusps=cusps,
+            )
+        )
     db.commit()
 
     return {
-        "user_id":       user_id,
+        "user_id": user_id,
         "zodiac_system": settings.zodiac_system,
-        "house_system":  settings.house_system,
-        "positions":     positions,
-        "house_cusps":   cusps,
+        "house_system": settings.house_system,
+        "positions": positions,
+        "house_cusps": cusps,
     }
 
 
@@ -107,19 +120,22 @@ async def get_natal_chart(
         )
     settings = user.settings
     return {
-        "user_id":       user_id,
+        "user_id": user_id,
         "zodiac_system": settings.zodiac_system,
-        "house_system":  settings.house_system,
-        "computed_at":   chart.computed_at,
-        "positions":     chart.positions,
-        "house_cusps":   chart.house_cusps,
+        "house_system": settings.house_system,
+        "computed_at": chart.computed_at,
+        "positions": chart.positions,
+        "house_cusps": chart.house_cusps,
     }
 
 
 @chart_router.get("/calculate_transits/{user_id}")
 async def calculate_transits(
     user_id: str,
-    date: str | None = Query(None, description="ISO datetime to calculate transits for, e.g. 1997-04-15T12:00:00. Defaults to now."),
+    date: str | None = Query(
+        None,
+        description="ISO datetime to calculate transits for, e.g. 1997-04-15T12:00:00. Defaults to now.",
+    ),
     db: Session = Depends(get_db),
     user: UserData = Depends(get_user_or_404),
 ):
@@ -141,9 +157,15 @@ async def calculate_transits(
     for t in transits:
         natal_house = _house_number(t["transit_position"]["longitude"], chart.house_cusps)
         result = score_transit(
-            t["transit_planet"], t["natal_planet"], t["aspect"], t["orb"],
-            t.get("is_applying", True), t.get("speed"),
-            natal_house, ruler, DEFAULT_CONFIG,
+            t["transit_planet"],
+            t["natal_planet"],
+            t["aspect"],
+            t["orb"],
+            t.get("is_applying", True),
+            t.get("speed"),
+            natal_house,
+            ruler,
+            DEFAULT_CONFIG,
         )
         if result is not None:
             t["score"], t["peak_score"] = result
@@ -165,13 +187,18 @@ async def calculate_transits(
 @chart_router.get("/transit_windows/{user_id}")
 async def get_transit_windows(
     user_id: str,
-    date: str | None = Query(None, description="ISO datetime to center the 12-month scan on, e.g. 2026-05-17T12:00:00. Defaults to now."),
+    date: str | None = Query(
+        None,
+        description="ISO datetime to center the 12-month scan on, e.g. 2026-05-17T12:00:00. Defaults to now.",
+    ),
     db: Session = Depends(get_db),
     user: UserData = Depends(get_user_or_404),
 ):
     chart = db.query(NatalChart).filter(NatalChart.user_id == user_id).first()
     if not chart:
-        raise HTTPException(status_code=404, detail="Natal chart not found — call /calculate_natal_chart first")
+        raise HTTPException(
+            status_code=404, detail="Natal chart not found — call /calculate_natal_chart first"
+        )
     dt = _parse_date_param(date)
     settings = user.settings
     try:
@@ -188,7 +215,9 @@ async def get_transit_windows(
 @chart_router.get("/sky_aspects/{user_id}")
 async def get_sky_aspects(
     user_id: str,
-    date: str | None = Query(None, description="ISO datetime, e.g. 2026-05-11T12:00:00. Defaults to now."),
+    date: str | None = Query(
+        None, description="ISO datetime, e.g. 2026-05-11T12:00:00. Defaults to now."
+    ),
     db: Session = Depends(get_db),
     user: UserData = Depends(get_user_or_404),
 ):
@@ -208,7 +237,10 @@ async def get_sky_aspects(
 @chart_router.get("/sky_windows/{user_id}")
 async def get_sky_windows(
     user_id: str,
-    date: str | None = Query(None, description="ISO datetime to center the 12-month scan on, e.g. 2026-05-17T12:00:00. Defaults to now."),
+    date: str | None = Query(
+        None,
+        description="ISO datetime to center the 12-month scan on, e.g. 2026-05-17T12:00:00. Defaults to now.",
+    ),
     db: Session = Depends(get_db),
     user: UserData = Depends(get_user_or_404),
 ):
@@ -228,7 +260,10 @@ async def get_sky_windows(
 @chart_router.get("/transit_positions/{user_id}")
 async def get_transit_positions(
     user_id: str,
-    date: str | None = Query(None, description="ISO datetime to compute positions for, e.g. 2026-05-10T12:00:00. Defaults to now."),
+    date: str | None = Query(
+        None,
+        description="ISO datetime to compute positions for, e.g. 2026-05-10T12:00:00. Defaults to now.",
+    ),
     db: Session = Depends(get_db),
     user: UserData = Depends(get_user_or_404),
 ):

@@ -116,7 +116,10 @@ GROUNDING
 # this user's chart data.
 CHAT_FEWSHOT: list[dict] = [
     {"role": "user", "content": "what does my sun mean for me?"},
-    {"role": "assistant", "content": "Your Sun is basically your core drive — how you naturally show up and what energizes you. Its sign and house colour where that plays out most in your life. Want me to connect it to something specific you're working through?"},
+    {
+        "role": "assistant",
+        "content": "Your Sun is basically your core drive — how you naturally show up and what energizes you. Its sign and house colour where that plays out most in your life. Want me to connect it to something specific you're working through?",
+    },
 ]
 
 
@@ -135,14 +138,15 @@ def trim_to_last_sentence(text: str) -> str:
     if not s or s[-1] in _SENTENCE_END:
         return s
     cut = max(s.rfind(c) for c in _SENTENCE_END)
-    return s[:cut + 1] if cut != -1 else s
+    return s[: cut + 1] if cut != -1 else s
+
 
 # ── Moon phase helper ──────────────────────────────────────────────────────────
 
 _PHASE_NAMES = [
-    (0,   "new moon"),
-    (45,  "waxing crescent"),
-    (90,  "first quarter"),
+    (0, "new moon"),
+    (45, "waxing crescent"),
+    (90, "first quarter"),
     (135, "waxing gibbous"),
     (180, "full moon"),
     (225, "waning gibbous"),
@@ -162,6 +166,7 @@ def _moon_phase(sun_lon: float, moon_lon: float) -> str:
 
 # ── Payload builder ────────────────────────────────────────────────────────────
 
+
 def build_consult_payload(
     user: UserDetail,
     natal: ChartData,
@@ -175,13 +180,15 @@ def build_consult_payload(
     natal_planets = []
     for planet, pos in natal.positions.items():
         house = get_house_number(pos.longitude, cusps)
-        natal_planets.append({
-            "planet":     planet,
-            "sign":       pos.sign,
-            "degree":     round(pos.degree, 2),
-            "retrograde": pos.retrograde,
-            "house":      house,
-        })
+        natal_planets.append(
+            {
+                "planet": planet,
+                "sign": pos.sign,
+                "degree": round(pos.degree, 2),
+                "retrograde": pos.retrograde,
+                "house": house,
+            }
+        )
 
     # Natal aspects
     natal_aspects = [
@@ -199,41 +206,53 @@ def build_consult_payload(
     transit_list = []
     for t in filtered:
         transit_house = get_house_number(t.transit_position.longitude, cusps)
-        natal_house   = get_house_number(t.natal_position.longitude, cusps)
+        natal_house = get_house_number(t.natal_position.longitude, cusps)
         entry: dict = {
-            "transit_planet":  t.transit_planet,
-            "natal_planet":    t.natal_planet,
-            "aspect":          t.aspect,
-            "orb":             round(t.orb, 2),
-            "is_applying":     t.is_applying,
-            "days_to_exact":   round(t.days_to_exact, 1) if t.days_to_exact is not None else None,
-            "rank":            round(t.peak_score, 3),
-            "category":        t.category,
-            "timescale":       t.timescale,
-            "transit_sign":    t.transit_position.sign,
-            "transit_degree":  round(t.transit_position.degree, 2),
-            "natal_sign":      t.natal_position.sign,
-            "natal_degree":    round(t.natal_position.degree, 2),
-            "transit_house":   transit_house,
-            "natal_house":     natal_house,
+            "transit_planet": t.transit_planet,
+            "natal_planet": t.natal_planet,
+            "aspect": t.aspect,
+            "orb": round(t.orb, 2),
+            "is_applying": t.is_applying,
+            "days_to_exact": round(t.days_to_exact, 1) if t.days_to_exact is not None else None,
+            "rank": round(t.peak_score, 3),
+            "category": t.category,
+            "timescale": t.timescale,
+            "transit_sign": t.transit_position.sign,
+            "transit_degree": round(t.transit_position.degree, 2),
+            "natal_sign": t.natal_position.sign,
+            "natal_degree": round(t.natal_position.degree, 2),
+            "transit_house": transit_house,
+            "natal_house": natal_house,
         }
         transit_list.append(entry)
 
     # Moon phase from transit planet positions — find Sun and Moon
-    sun_lon  = next((t.transit_position.longitude for t in transit_data.transits if t.transit_planet == "Sun"),  None)
-    moon_lon = next((t.transit_position.longitude for t in transit_data.transits if t.transit_planet == "Moon"), None)
-    phase = _moon_phase(sun_lon, moon_lon) if sun_lon is not None and moon_lon is not None else "unknown"
+    sun_lon = next(
+        (t.transit_position.longitude for t in transit_data.transits if t.transit_planet == "Sun"),
+        None,
+    )
+    moon_lon = next(
+        (t.transit_position.longitude for t in transit_data.transits if t.transit_planet == "Moon"),
+        None,
+    )
+    phase = (
+        _moon_phase(sun_lon, moon_lon)
+        if sun_lon is not None and moon_lon is not None
+        else "unknown"
+    )
 
-    moon_sign = next((t.transit_position.sign for t in transit_data.transits if t.transit_planet == "Moon"), None)
+    moon_sign = next(
+        (t.transit_position.sign for t in transit_data.transits if t.transit_planet == "Moon"), None
+    )
 
     payload: dict = {
         "natal": {
             "meta": {
-                "name":          user.name,
+                "name": user.name,
                 "birth_datetime": user.birth_datetime,
                 "birth_location": user.birth_location,
-                "zodiac_system":  natal.zodiac_system,
-                "house_system":   natal.house_system,
+                "zodiac_system": natal.zodiac_system,
+                "house_system": natal.house_system,
             },
             "planets": natal_planets,
             "house_cusps": [round(c, 2) for c in cusps],
@@ -242,13 +261,13 @@ def build_consult_payload(
         "transits": transit_list,
         "context": {
             "moon_phase": phase,
-            "moon_sign":  moon_sign,
-            "date":       transit_data.date,
+            "moon_sign": moon_sign,
+            "date": transit_data.date,
         },
         "request": {
             "horizon": horizon,
-            "tone":    "psychological",
-            "level":   "intermediate",
+            "tone": "psychological",
+            "level": "intermediate",
         },
     }
 
@@ -268,6 +287,7 @@ def build_consult_payload(
 
 
 # ── Streaming API ─────────────────────────────────────────────────────────────
+
 
 def stream_chat(
     provider: str,
@@ -313,26 +333,28 @@ def _strip_think(chunks):
                     break
                 if start > 0:
                     yield pending[:start]
-                pending = pending[start + 7:]
+                pending = pending[start + 7 :]
                 in_think = True
             else:
                 end = pending.find("</think>")
                 if end == -1:
                     break  # keep buffering until we see the closing tag
-                pending = pending[end + 8:].lstrip("\n")
+                pending = pending[end + 8 :].lstrip("\n")
                 in_think = False
 
     if pending and not in_think:
         yield pending
 
 
-def _stream_ollama(base_url: str, model: str, system: str, messages: list[dict], think: bool = True):
+def _stream_ollama(
+    base_url: str, model: str, system: str, messages: list[dict], think: bool = True
+):
     url = base_url.rstrip("/") + "/api/chat"
     options: dict = {"num_ctx": _OLLAMA_CTX}
     payload = {
-        "model":    model,
-        "stream":   True,
-        "options":  options,
+        "model": model,
+        "stream": True,
+        "options": options,
         "messages": [{"role": "system", "content": system}] + messages,
     }
     # Only diverge from the readings' request shape when thinking is disabled
@@ -341,15 +363,18 @@ def _stream_ollama(base_url: str, model: str, system: str, messages: list[dict],
     # plus a hard length cap to keep replies short.
     if not think:
         payload["think"] = False
-        options.update({
-            "repeat_penalty": 1.3,   # punish reusing recent tokens — breaks loops
-            "repeat_last_n":  256,   # window the penalty looks back over
-            "temperature":    0.7,   # avoid the near-greedy decoding that locks loops in
-            "top_p":          0.9,
-        })
+        options.update(
+            {
+                "repeat_penalty": 1.3,  # punish reusing recent tokens — breaks loops
+                "repeat_last_n": 256,  # window the penalty looks back over
+                "temperature": 0.7,  # avoid the near-greedy decoding that locks loops in
+                "top_p": 0.9,
+            }
+        )
     try:
         with httpx.stream(
-            "POST", url,
+            "POST",
+            url,
             json=payload,
             timeout=_TIMEOUT,
         ) as r:
@@ -375,11 +400,20 @@ def _stream_anthropic(api_key: str, model: str, system: str, messages: list[dict
         raise RuntimeError("No Anthropic API key configured. Add one in Settings → AI Interpreter.")
     try:
         with httpx.stream(
-            "POST", "https://api.anthropic.com/v1/messages",
-            headers={"x-api-key": api_key, "anthropic-version": "2023-06-01",
-                     "content-type": "application/json"},
-            json={"model": model, "max_tokens": 2048, "stream": True,
-                  "system": system, "messages": messages},
+            "POST",
+            "https://api.anthropic.com/v1/messages",
+            headers={
+                "x-api-key": api_key,
+                "anthropic-version": "2023-06-01",
+                "content-type": "application/json",
+            },
+            json={
+                "model": model,
+                "max_tokens": 2048,
+                "stream": True,
+                "system": system,
+                "messages": messages,
+            },
             timeout=_TIMEOUT,
         ) as r:
             r.raise_for_status()
@@ -398,7 +432,9 @@ def _stream_anthropic(api_key: str, model: str, system: str, messages: list[dict
             detail = e.response.json().get("error", {}).get("message", "")
         except Exception:
             detail = ""
-        raise RuntimeError(f"Anthropic API error {e.response.status_code}: {detail or '(no detail)'}") from e
+        raise RuntimeError(
+            f"Anthropic API error {e.response.status_code}: {detail or '(no detail)'}"
+        ) from e
 
 
 def _stream_openai(api_key: str, model: str, system: str, messages: list[dict]):
@@ -406,10 +442,14 @@ def _stream_openai(api_key: str, model: str, system: str, messages: list[dict]):
         raise RuntimeError("No OpenAI API key configured. Add one in Settings → AI Interpreter.")
     try:
         with httpx.stream(
-            "POST", "https://api.openai.com/v1/chat/completions",
+            "POST",
+            "https://api.openai.com/v1/chat/completions",
             headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
-            json={"model": model, "stream": True,
-                  "messages": [{"role": "system", "content": system}] + messages},
+            json={
+                "model": model,
+                "stream": True,
+                "messages": [{"role": "system", "content": system}] + messages,
+            },
             timeout=_TIMEOUT,
         ) as r:
             r.raise_for_status()
@@ -427,4 +467,6 @@ def _stream_openai(api_key: str, model: str, system: str, messages: list[dict]):
             detail = e.response.json().get("error", {}).get("message", "")
         except Exception:
             detail = ""
-        raise RuntimeError(f"OpenAI API error {e.response.status_code}: {detail or '(no detail)'}") from e
+        raise RuntimeError(
+            f"OpenAI API error {e.response.status_code}: {detail or '(no detail)'}"
+        ) from e

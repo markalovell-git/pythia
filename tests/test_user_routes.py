@@ -4,6 +4,7 @@ Sweeps the app's routes, so a new endpoint that forgets
 Depends(get_user_or_404) fails here rather than silently acting on (or
 creating rows for) a user that doesn't exist.
 """
+
 import pytest
 from fastapi.routing import APIRoute
 

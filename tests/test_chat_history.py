@@ -6,7 +6,9 @@ def test_history_empty_for_fresh_user(client, created_user):
 
 def test_append_and_get_preserves_order(client, created_user):
     client.post(f"/api/chat_history/{created_user}", json={"role": "user", "content": "hello"})
-    client.post(f"/api/chat_history/{created_user}", json={"role": "assistant", "content": "hi there"})
+    client.post(
+        f"/api/chat_history/{created_user}", json={"role": "assistant", "content": "hi there"}
+    )
 
     response = client.get(f"/api/chat_history/{created_user}")
     assert response.status_code == 200

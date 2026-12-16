@@ -17,9 +17,9 @@ from app.frontend.widgets.chart_wheel import ASPECT_COLORS
 from app.frontend.workers.api_worker import ApiWorker
 
 _CATEGORY_COLORS = {
-    "major":      "#ffd700",
-    "notable":    "#44bb88",
-    "minor":      "#7070a0",
+    "major": "#ffd700",
+    "notable": "#44bb88",
+    "minor": "#7070a0",
     "background": "#444444",
 }
 
@@ -31,8 +31,6 @@ def _table_cell(text: str, color: str | None = None) -> QTableWidgetItem:
     if color:
         item.setForeground(QColor(color))
     return item
-
-
 
 
 class TransitView(QWidget):
@@ -82,9 +80,17 @@ class TransitView(QWidget):
         layout.addWidget(transit_label)
 
         self.table = QTableWidget(0, 7)
-        self.table.setHorizontalHeaderLabels([
-            "Transit Planet", "Aspect", "Natal Planet", "Orb", "Score", "Transit Position", "Dates",
-        ])
+        self.table.setHorizontalHeaderLabels(
+            [
+                "Transit Planet",
+                "Aspect",
+                "Natal Planet",
+                "Orb",
+                "Score",
+                "Transit Position",
+                "Dates",
+            ]
+        )
         self.table.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
         self.table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
         layout.addWidget(self.table)
@@ -98,9 +104,14 @@ class TransitView(QWidget):
         layout.addWidget(sky_label)
 
         self.sky_table = QTableWidget(0, 4)
-        self.sky_table.setHorizontalHeaderLabels([
-            "Planet 1", "Aspect", "Planet 2", "Orb",
-        ])
+        self.sky_table.setHorizontalHeaderLabels(
+            [
+                "Planet 1",
+                "Aspect",
+                "Planet 2",
+                "Orb",
+            ]
+        )
         self.sky_table.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
         self.sky_table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
         layout.addWidget(self.sky_table)
@@ -155,7 +166,9 @@ class TransitView(QWidget):
             score_item = _table_cell(f"{t.score:.2f}", cat_clr)
             score_item.setData(Qt.ItemDataRole.UserRole, t.peak_score)
             self.table.setItem(row, 4, score_item)
-            self.table.setItem(row, 5, _table_cell(f"{t.transit_position.sign} {t.transit_position.degree:.1f}°"))
+            self.table.setItem(
+                row, 5, _table_cell(f"{t.transit_position.sign} {t.transit_position.degree:.1f}°")
+            )
         self._apply_sig_filter()
 
     def _on_sig_toggled(self, checked: bool):

@@ -4,6 +4,7 @@ The autouse isolated_secrets fixture disables the OS keyring, so these tests
 exercise the encrypted-column fallback that also runs on systems without a
 Secret Service daemon.
 """
+
 from app.common import secrets
 
 
@@ -35,6 +36,7 @@ def test_undecryptable_value_returns_none():
 
 
 # ── Router integration ─────────────────────────────────────────────────────────
+
 
 def test_key_saved_via_api_is_not_stored_plaintext(client, created_user, tmp_path):
     from app.common.database import UserSettings

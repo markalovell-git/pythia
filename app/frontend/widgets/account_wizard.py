@@ -25,11 +25,14 @@ log = get_logger(__name__)
 
 try:
     from timezonefinder import TimezoneFinder
+
     _tf = TimezoneFinder()
+
     def _tz_from_coords(lat: float, lon: float) -> str | None:
         return _tf.timezone_at(lat=lat, lng=lon)
 except ImportError:
     _tf = None
+
     def _tz_from_coords(lat: float, lon: float) -> str | None:
         return None
 
@@ -306,6 +309,7 @@ class AccountWizard(QWizard):
         user_id = user_model.create_user(payload)
         log.debug("user created %s, calculating chart", user_id)
         from app.frontend.models import chart_model
+
         chart_model.calculate_chart(user_id)
         log.debug("chart done")
         return user_id

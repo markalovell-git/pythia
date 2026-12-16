@@ -1,4 +1,5 @@
 """Shared FastAPI dependencies for the routers."""
+
 from fastapi import Depends, HTTPException
 from sqlalchemy.orm import Session
 

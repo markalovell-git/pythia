@@ -70,6 +70,7 @@ async def set_consult_cache(
 
 # ── Chat history ────────────────────────────────────────────────────────────────
 
+
 @consult_router.get("/chat_history/{user_id}")
 async def get_chat_history(
     user_id: str,
@@ -77,10 +78,7 @@ async def get_chat_history(
     user: UserData = Depends(get_user_or_404),
 ):
     rows = (
-        db.query(ChatMessage)
-        .filter(ChatMessage.user_id == user_id)
-        .order_by(ChatMessage.id)
-        .all()
+        db.query(ChatMessage).filter(ChatMessage.user_id == user_id).order_by(ChatMessage.id).all()
     )
     return [{"role": r.role, "content": r.content} for r in rows]
 

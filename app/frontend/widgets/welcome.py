@@ -14,7 +14,7 @@ from app.frontend.models import user_model
 
 
 class WelcomeWidget(QWidget):
-    user_selected = pyqtSignal(str)   # emits user_id
+    user_selected = pyqtSignal(str)  # emits user_id
     create_profile = pyqtSignal()
 
     def __init__(self, parent=None):

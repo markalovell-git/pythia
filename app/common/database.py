@@ -67,23 +67,27 @@ class UserData(Base):
     birth_lat = Column(Float, nullable=False)
     birth_lon = Column(Float, nullable=False)
 
-    settings = relationship("UserSettings", back_populates="user", uselist=False, cascade="all, delete-orphan")
-    natal_chart = relationship("NatalChart", back_populates="user", uselist=False, cascade="all, delete-orphan")
+    settings = relationship(
+        "UserSettings", back_populates="user", uselist=False, cascade="all, delete-orphan"
+    )
+    natal_chart = relationship(
+        "NatalChart", back_populates="user", uselist=False, cascade="all, delete-orphan"
+    )
 
 
 class UserSettings(Base):
     __tablename__ = "user_settings"
 
-    user_id       = Column(String, ForeignKey("user_data.user_id"), primary_key=True)
+    user_id = Column(String, ForeignKey("user_data.user_id"), primary_key=True)
     zodiac_system = Column(String, nullable=False)
-    house_system  = Column(String, nullable=False, default="placidus")
-    ai_provider     = Column(String, nullable=False, default="ollama")
-    anthropic_key   = Column(String, nullable=True)
-    openai_key      = Column(String, nullable=True)
+    house_system = Column(String, nullable=False, default="placidus")
+    ai_provider = Column(String, nullable=False, default="ollama")
+    anthropic_key = Column(String, nullable=True)
+    openai_key = Column(String, nullable=True)
     anthropic_model = Column(String, nullable=False, default=DEFAULT_ANTHROPIC_MODEL)
-    openai_model    = Column(String, nullable=False, default=DEFAULT_OPENAI_MODEL)
-    ollama_url      = Column(String, nullable=False, default=DEFAULT_OLLAMA_URL)
-    ollama_model    = Column(String, nullable=False, default=DEFAULT_OLLAMA_MODEL)
+    openai_model = Column(String, nullable=False, default=DEFAULT_OPENAI_MODEL)
+    ollama_url = Column(String, nullable=False, default=DEFAULT_OLLAMA_URL)
+    ollama_model = Column(String, nullable=False, default=DEFAULT_OLLAMA_MODEL)
 
     user = relationship("UserData", back_populates="settings")
 
@@ -102,10 +106,10 @@ class NatalChart(Base):
 class ConsultCache(Base):
     __tablename__ = "consult_cache"
 
-    user_id   = Column(String, ForeignKey("user_data.user_id"), primary_key=True)
-    horizon   = Column(String, primary_key=True)  # "today" | "longer_term"
+    user_id = Column(String, ForeignKey("user_data.user_id"), primary_key=True)
+    horizon = Column(String, primary_key=True)  # "today" | "longer_term"
     cached_at = Column(DateTime, nullable=False)
-    content   = Column(String, nullable=False)
+    content = Column(String, nullable=False)
 
     user = relationship("UserData")
 
@@ -113,10 +117,10 @@ class ConsultCache(Base):
 class ChatMessage(Base):
     __tablename__ = "chat_messages"
 
-    id         = Column(Integer, primary_key=True, autoincrement=True)
-    user_id    = Column(String, ForeignKey("user_data.user_id"), index=True, nullable=False)
-    role       = Column(String, nullable=False)   # "user" | "assistant"
-    content    = Column(String, nullable=False)
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    user_id = Column(String, ForeignKey("user_data.user_id"), index=True, nullable=False)
+    role = Column(String, nullable=False)  # "user" | "assistant"
+    content = Column(String, nullable=False)
     created_at = Column(DateTime, nullable=False)
 
     user = relationship("UserData")
@@ -126,12 +130,12 @@ class Location(Base):
     __tablename__ = "locations"
 
     location_id = Column(String, primary_key=True, index=True)
-    name        = Column(String, nullable=False, unique=True, index=True)
+    name = Column(String, nullable=False, unique=True, index=True)
     # Nullable: locations can be saved name-only (e.g. XML import) and
     # geocoded later when a chart needs coordinates.
-    latitude  = Column(Float, nullable=True)
+    latitude = Column(Float, nullable=True)
     longitude = Column(Float, nullable=True)
-    timezone  = Column(String, nullable=True)
+    timezone = Column(String, nullable=True)
 
 
 class DiaryEntry(Base):
@@ -167,18 +171,18 @@ def init_db() -> None:
     # Migrate existing databases that predate AI settings columns.
     with engine.connect() as conn:
         for col, dflt in [
-            ("ai_provider",     "'ollama'"),
-            ("anthropic_key",   "NULL"),
-            ("openai_key",      "NULL"),
+            ("ai_provider", "'ollama'"),
+            ("anthropic_key", "NULL"),
+            ("openai_key", "NULL"),
             ("anthropic_model", f"'{DEFAULT_ANTHROPIC_MODEL}'"),
-            ("openai_model",    f"'{DEFAULT_OPENAI_MODEL}'"),
-            ("ollama_url",      f"'{DEFAULT_OLLAMA_URL}'"),
-            ("ollama_model",    f"'{DEFAULT_OLLAMA_MODEL}'"),
+            ("openai_model", f"'{DEFAULT_OPENAI_MODEL}'"),
+            ("ollama_url", f"'{DEFAULT_OLLAMA_URL}'"),
+            ("ollama_model", f"'{DEFAULT_OLLAMA_MODEL}'"),
         ]:
             try:
-                conn.execute(text(
-                    f"ALTER TABLE user_settings ADD COLUMN {col} TEXT DEFAULT {dflt}"
-                ))
+                conn.execute(
+                    text(f"ALTER TABLE user_settings ADD COLUMN {col} TEXT DEFAULT {dflt}")
+                )
                 conn.commit()
             except Exception as e:
                 if "duplicate column name" not in str(e).lower():
@@ -186,19 +190,17 @@ def init_db() -> None:
 
         # Migrate existing databases that predate structured diary entries.
         for col, decl in [
-            ("title",          "TEXT"),
-            ("visual_cues",    "TEXT"),
-            ("categories",     "TEXT"),
-            ("entry_time",     "TEXT"),
-            ("location_id",    "TEXT"),
+            ("title", "TEXT"),
+            ("visual_cues", "TEXT"),
+            ("categories", "TEXT"),
+            ("entry_time", "TEXT"),
+            ("location_id", "TEXT"),
             ("destination_id", "TEXT"),
-            ("segment_start",  "INTEGER DEFAULT 0"),
-            ("segment_color",  "TEXT"),
+            ("segment_start", "INTEGER DEFAULT 0"),
+            ("segment_color", "TEXT"),
         ]:
             try:
-                conn.execute(text(
-                    f"ALTER TABLE diary_entries ADD COLUMN {col} {decl}"
-                ))
+                conn.execute(text(f"ALTER TABLE diary_entries ADD COLUMN {col} {decl}"))
                 conn.commit()
             except Exception as e:
                 if "duplicate column name" not in str(e).lower():

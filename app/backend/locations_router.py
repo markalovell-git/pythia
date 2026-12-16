@@ -74,9 +74,7 @@ async def create_location(body: LocationCreate, db: Session = Depends(get_db)):
 
 
 @locations_router.put("/locations/{location_id}")
-async def update_location(
-    location_id: str, body: LocationUpdate, db: Session = Depends(get_db)
-):
+async def update_location(location_id: str, body: LocationUpdate, db: Session = Depends(get_db)):
     loc = db.query(Location).filter(Location.location_id == location_id).first()
     if not loc:
         raise HTTPException(status_code=404, detail="Location not found")

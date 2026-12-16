@@ -32,20 +32,32 @@ def test_load_transits_preserves_api_order(mock_api):
         "date": "2026-05-09T12:00:00",
         "transits": [
             {
-                "transit_planet": "Saturn", "natal_planet": "Sun",
-                "aspect": "conjunction", "orb": 1.0,
+                "transit_planet": "Saturn",
+                "natal_planet": "Sun",
+                "aspect": "conjunction",
+                "orb": 1.0,
                 "transit_position": {"longitude": 85.5, "sign": "Gemini", "degree": 25.5},
                 "natal_position": {"longitude": 84.5, "sign": "Gemini", "degree": 24.5},
-                "score": 0.80, "peak_score": 0.85, "category": "major",
-                "is_applying": True, "days_to_exact": 5.0, "speed": 0.034,
+                "score": 0.80,
+                "peak_score": 0.85,
+                "category": "major",
+                "is_applying": True,
+                "days_to_exact": 5.0,
+                "speed": 0.034,
             },
             {
-                "transit_planet": "Mars", "natal_planet": "Moon",
-                "aspect": "trine", "orb": 3.5,
+                "transit_planet": "Mars",
+                "natal_planet": "Moon",
+                "aspect": "trine",
+                "orb": 3.5,
                 "transit_position": {"longitude": 123.5, "sign": "Leo", "degree": 3.5},
                 "natal_position": {"longitude": 120.0, "sign": "Leo", "degree": 0.0},
-                "score": 0.30, "peak_score": 0.45, "category": "notable",
-                "is_applying": False, "days_to_exact": -2.0, "speed": 0.5,
+                "score": 0.30,
+                "peak_score": 0.45,
+                "category": "notable",
+                "is_applying": False,
+                "days_to_exact": -2.0,
+                "speed": 0.5,
             },
         ],
     }
@@ -72,7 +84,10 @@ def test_get_zodiac_system_fallback(mock_api):
 
 
 def test_get_house_system(mock_api):
-    mock_api["get_user_settings"].return_value = {"zodiac_system": "sidereal", "house_system": "whole_sign"}
+    mock_api["get_user_settings"].return_value = {
+        "zodiac_system": "sidereal",
+        "house_system": "whole_sign",
+    }
     assert chart_model.get_house_system("u1") == "whole_sign"
 
 
@@ -106,9 +121,12 @@ def test_load_chart_house_system_defaults_to_placidus(mock_api):
 
 # ── compute_natal_aspects ────────────────────────────────────────────────────
 
+
 def _chart_with(**positions) -> chart_model.ChartData:
     return chart_model.ChartData(
-        user_id="u1", zodiac_system="tropical", computed_at="2026-05-11T00:00:00",
+        user_id="u1",
+        zodiac_system="tropical",
+        computed_at="2026-05-11T00:00:00",
         positions=positions,
     )
 
@@ -128,7 +146,7 @@ def test_compute_natal_aspects_detects_conjunction():
 
 def test_compute_natal_aspects_skips_angle_angle_pairs():
     chart = _chart_with(
-        ASC=chart_model.PlanetPosition(longitude=0.0,   sign="Aries", degree=0.0),
+        ASC=chart_model.PlanetPosition(longitude=0.0, sign="Aries", degree=0.0),
         DSC=chart_model.PlanetPosition(longitude=180.0, sign="Libra", degree=0.0),
     )
     assert chart_model.compute_natal_aspects(chart) == []
@@ -147,7 +165,7 @@ def test_compute_natal_aspects_planet_to_angle_is_included():
 def test_compute_natal_aspects_sorted_by_orb():
     # Mars-Saturn sextile orb=0.5; Mars-Jupiter square orb=5.0; Jupiter-Saturn ~34.5° apart (no aspect)
     chart = _chart_with(
-        Mars=chart_model.PlanetPosition(longitude=0.0,  sign="Aries",  degree=0.0),
+        Mars=chart_model.PlanetPosition(longitude=0.0, sign="Aries", degree=0.0),
         Saturn=chart_model.PlanetPosition(longitude=60.5, sign="Gemini", degree=0.5),
         Jupiter=chart_model.PlanetPosition(longitude=95.0, sign="Cancer", degree=5.0),
     )
@@ -159,7 +177,7 @@ def test_compute_natal_aspects_sorted_by_orb():
 
 def test_compute_natal_aspects_no_aspects_for_distant_planets():
     chart = _chart_with(
-        Mars=chart_model.PlanetPosition(longitude=0.0,  sign="Aries",  degree=0.0),
+        Mars=chart_model.PlanetPosition(longitude=0.0, sign="Aries", degree=0.0),
         Jupiter=chart_model.PlanetPosition(longitude=45.0, sign="Taurus", degree=15.0),
     )
     assert chart_model.compute_natal_aspects(chart) == []
@@ -171,8 +189,8 @@ _RAW_SKY_ASPECTS = {
     "user_id": "u1",
     "date": "2026-05-11T12:00:00+00:00",
     "aspects": [
-        {"planet1": "Mars", "planet2": "Jupiter", "aspect": "trine",  "orb": 1.5},
-        {"planet1": "Sun",  "planet2": "Saturn",  "aspect": "square", "orb": 0.3},
+        {"planet1": "Mars", "planet2": "Jupiter", "aspect": "trine", "orb": 1.5},
+        {"planet1": "Sun", "planet2": "Saturn", "aspect": "square", "orb": 0.3},
     ],
 }
 
@@ -194,7 +212,9 @@ def test_load_sky_aspects_returns_empty_list_when_api_returns_none(mock_api):
 
 def test_load_sky_aspects_passes_date_param(mock_api):
     mock_api["get_sky_aspects"].return_value = {
-        "user_id": "u1", "date": "2025-01-01T00:00:00+00:00", "aspects": [],
+        "user_id": "u1",
+        "date": "2025-01-01T00:00:00+00:00",
+        "aspects": [],
     }
     chart_model.load_sky_aspects("u1", date="2025-01-01T00:00:00")
     mock_api["get_sky_aspects"].assert_called_once_with("u1", date="2025-01-01T00:00:00")

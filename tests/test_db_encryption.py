@@ -4,6 +4,7 @@ plaintext→encrypted migration.
 The autouse isolated_secrets fixture disables the OS keyring, so get_db_key()
 exercises the .dbkey-file fallback against a throwaway directory.
 """
+
 import sqlite3
 
 import pytest
@@ -22,9 +23,7 @@ def test_get_db_key_is_stable_hex():
 def test_encrypt_plaintext_db_round_trip(tmp_path):
     db_file = tmp_path / "pythia.db"
     conn = sqlite3.connect(str(db_file))
-    conn.executescript(
-        "CREATE TABLE t (x TEXT); INSERT INTO t VALUES ('secret-natal-data');"
-    )
+    conn.executescript("CREATE TABLE t (x TEXT); INSERT INTO t VALUES ('secret-natal-data');")
     conn.close()
     key = secrets.get_db_key()
 
@@ -76,7 +75,7 @@ def test_failed_encryption_leaves_original_and_no_temp_file(tmp_path):
     conn.commit()
     conn.close()
     data = bytearray(db_file.read_bytes())
-    data[-3 * 4096:] = b"\xff" * (3 * 4096)
+    data[-3 * 4096 :] = b"\xff" * (3 * 4096)
     original = bytes(data)
     db_file.write_bytes(original)
 

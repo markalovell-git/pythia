@@ -69,18 +69,21 @@ class TestTimePicker:
 class TestCategoryChips:
     def test_one_chip_per_known_category(self, form):
         from app.common.constants import DIARY_CATEGORIES
+
         form.set_entry(None, QDate(2026, 7, 19))
         assert set(form._chips) == {slug for slug, _ in DIARY_CATEGORIES}
         assert all(chip.isCheckable() for chip in form._chips.values())
 
     def test_travel_sits_between_outing_and_landmark(self, form):
         from app.common.constants import DIARY_CATEGORIES
+
         slugs = [slug for slug, _ in DIARY_CATEGORIES]
         i = slugs.index("travel")
         assert slugs[i - 1] == "outing" and slugs[i + 1] == "landmark"
 
     def test_travel_entry_lights_real_chip_without_extras(self, form):
         from app.common.constants import DIARY_CATEGORIES
+
         entry = _entry()
         entry.categories = ["travel"]
         form.set_entry(entry, QDate(2026, 7, 19))
@@ -129,9 +132,7 @@ class TestCategoryChips:
     def _row_counts(self, form):
         counts = []
         for row in form._chip_rows:
-            counts.append(
-                sum(1 for j in range(row.count()) if row.itemAt(j).widget() is not None)
-            )
+            counts.append(sum(1 for j in range(row.count()) if row.itemAt(j).widget() is not None))
         return counts
 
     def test_chips_split_evenly_across_two_rows(self, form):
@@ -174,6 +175,7 @@ class TestFormLayout:
 
     def test_required_markers_removed_from_date_location_description(self, form):
         from PyQt6.QtWidgets import QFormLayout
+
         inner = form.findChild(QFormLayout)
         labels = []
         for i in range(inner.rowCount()):
@@ -189,6 +191,7 @@ class TestFormLayout:
 
     def test_date_and_time_stay_narrow(self, form):
         from app.frontend.widgets.diary_entry_form import _FIELD_WIDTH
+
         assert form.date_edit.maximumWidth() == _FIELD_WIDTH
         assert form.time_edit.maximumWidth() == _FIELD_WIDTH
 
@@ -197,6 +200,7 @@ class TestFormLayout:
             _FIELD_WIDTH,
             _WIDE_FIELD_WIDTH,
         )
+
         assert _WIDE_FIELD_WIDTH > _FIELD_WIDTH * 3
         assert form.location_picker.combo.maximumWidth() == _WIDE_FIELD_WIDTH
         assert form.destination_picker.combo.maximumWidth() == _WIDE_FIELD_WIDTH

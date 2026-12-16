@@ -102,12 +102,7 @@ async def get_diary_dates(
     db: Session = Depends(get_db),
     user: UserData = Depends(get_user_or_404),
 ):
-    rows = (
-        db.query(DiaryEntry.entry_date)
-        .filter(DiaryEntry.user_id == user_id)
-        .distinct()
-        .all()
-    )
+    rows = db.query(DiaryEntry.entry_date).filter(DiaryEntry.user_id == user_id).distinct().all()
     return [str(r[0]) for r in rows]
 
 
@@ -142,9 +137,7 @@ async def create_diary_entry(
 
 
 @diary_router.put("/update_diary_entry/{entry_id}")
-async def update_diary_entry(
-    entry_id: str, body: DiaryEntryUpdate, db: Session = Depends(get_db)
-):
+async def update_diary_entry(entry_id: str, body: DiaryEntryUpdate, db: Session = Depends(get_db)):
     entry = db.query(DiaryEntry).filter(DiaryEntry.entry_id == entry_id).first()
     if not entry:
         raise HTTPException(status_code=404, detail="Entry not found")
@@ -221,24 +214,26 @@ async def import_diary(
         deleted = db.query(DiaryEntry).filter(DiaryEntry.user_id == user_id).delete()
         now = datetime.now(timezone.utc).replace(tzinfo=None)
         for i, item in enumerate(parsed):
-            db.add(DiaryEntry(
-                entry_id=str(uuid.uuid4()),
-                user_id=user_id,
-                entry_date=item.entry_date,
-                content=item.content,
-                # Ordering falls back to created_at, so this keeps same-day
-                # entries in file order.
-                created_at=now + timedelta(microseconds=i),
-                updated_at=now,
-                title=item.title,
-                visual_cues=item.visual_cues,
-                categories=item.categories,
-                entry_time=item.entry_time,
-                location_id=_location_id(item.location),
-                destination_id=_location_id(item.destination),
-                segment_start=int(item.segment_start),
-                segment_color=item.segment_color,
-            ))
+            db.add(
+                DiaryEntry(
+                    entry_id=str(uuid.uuid4()),
+                    user_id=user_id,
+                    entry_date=item.entry_date,
+                    content=item.content,
+                    # Ordering falls back to created_at, so this keeps same-day
+                    # entries in file order.
+                    created_at=now + timedelta(microseconds=i),
+                    updated_at=now,
+                    title=item.title,
+                    visual_cues=item.visual_cues,
+                    categories=item.categories,
+                    entry_time=item.entry_time,
+                    location_id=_location_id(item.location),
+                    destination_id=_location_id(item.destination),
+                    segment_start=int(item.segment_start),
+                    segment_color=item.segment_color,
+                )
+            )
         db.commit()
     except Exception:
         db.rollback()

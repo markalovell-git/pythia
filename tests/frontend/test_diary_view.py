@@ -7,31 +7,78 @@ from app.frontend.widgets.diary_view import DiaryView
 # Same six entries as scripts/seed_diary.py, already in final chronological
 # order (order_entries would sort them identically).
 _ENTRIES = [
-    dict(entry_id="e1", user_id="u1", entry_date="2026-05-04", content="c1",
-         created_at="2026-01-01T00:00:00", updated_at="2026-01-01T00:00:00",
-         title="Early start", entry_time="08:30"),
-    dict(entry_id="e2", user_id="u1", entry_date="2026-06-12", content="c2",
-         created_at="2026-01-01T00:01:00", updated_at="2026-01-01T00:01:00",
-         title="A day without hours", entry_time=None),
-    dict(entry_id="e3", user_id="u1", entry_date="2026-07-02", content="c3",
-         created_at="2026-01-01T00:02:00", updated_at="2026-01-01T00:02:00",
-         title="Late thoughts", entry_time="21:15"),
-    dict(entry_id="e4", user_id="u1", entry_date="2026-07-19", content="c4",
-         created_at="2026-01-01T00:03:00", updated_at="2026-01-01T00:03:00",
-         title="Woke unplaced", entry_time=None),
-    dict(entry_id="e5", user_id="u1", entry_date="2026-07-19", content="c5",
-         created_at="2026-01-01T00:04:00", updated_at="2026-01-01T00:04:00",
-         title="Morning walk", entry_time="07:45"),
-    dict(entry_id="e6", user_id="u1", entry_date="2026-07-19", content="c6",
-         created_at="2026-01-01T00:05:00", updated_at="2026-01-01T00:05:00",
-         title="Evening, three of three", entry_time="19:30"),
+    dict(
+        entry_id="e1",
+        user_id="u1",
+        entry_date="2026-05-04",
+        content="c1",
+        created_at="2026-01-01T00:00:00",
+        updated_at="2026-01-01T00:00:00",
+        title="Early start",
+        entry_time="08:30",
+    ),
+    dict(
+        entry_id="e2",
+        user_id="u1",
+        entry_date="2026-06-12",
+        content="c2",
+        created_at="2026-01-01T00:01:00",
+        updated_at="2026-01-01T00:01:00",
+        title="A day without hours",
+        entry_time=None,
+    ),
+    dict(
+        entry_id="e3",
+        user_id="u1",
+        entry_date="2026-07-02",
+        content="c3",
+        created_at="2026-01-01T00:02:00",
+        updated_at="2026-01-01T00:02:00",
+        title="Late thoughts",
+        entry_time="21:15",
+    ),
+    dict(
+        entry_id="e4",
+        user_id="u1",
+        entry_date="2026-07-19",
+        content="c4",
+        created_at="2026-01-01T00:03:00",
+        updated_at="2026-01-01T00:03:00",
+        title="Woke unplaced",
+        entry_time=None,
+    ),
+    dict(
+        entry_id="e5",
+        user_id="u1",
+        entry_date="2026-07-19",
+        content="c5",
+        created_at="2026-01-01T00:04:00",
+        updated_at="2026-01-01T00:04:00",
+        title="Morning walk",
+        entry_time="07:45",
+    ),
+    dict(
+        entry_id="e6",
+        user_id="u1",
+        entry_date="2026-07-19",
+        content="c6",
+        created_at="2026-01-01T00:05:00",
+        updated_at="2026-01-01T00:05:00",
+        title="Evening, three of three",
+        entry_time="19:30",
+    ),
 ]
 
 
 @pytest.fixture
 def diary_view(qtbot, mock_api):
     mock_api["get_diary_entries"].return_value = list(_ENTRIES)
-    mock_api["get_diary_dates"].return_value = ["2026-05-04", "2026-06-12", "2026-07-02", "2026-07-19"]
+    mock_api["get_diary_dates"].return_value = [
+        "2026-05-04",
+        "2026-06-12",
+        "2026-07-02",
+        "2026-07-19",
+    ]
     mock_api["get_locations"].return_value = []
 
     view = DiaryView()
@@ -55,8 +102,12 @@ class TestDiaryViewNavigation:
 
     def test_arrow_steps_forward_one_entry_at_a_time(self, diary_view, qtbot):
         assert _titles(diary_view) == [
-            "Early start", "A day without hours", "Late thoughts",
-            "Woke unplaced", "Morning walk", "Evening, three of three",
+            "Early start",
+            "A day without hours",
+            "Late thoughts",
+            "Woke unplaced",
+            "Morning walk",
+            "Evening, three of three",
         ]
         diary_view.next_btn.click()
         assert diary_view._index == 1
@@ -129,7 +180,9 @@ class TestDiaryViewImport:
             lambda *a, **k: button,
         )
 
-    def test_cancelling_confirmation_makes_no_api_call(self, diary_view, mock_api, picked_file, monkeypatch):
+    def test_cancelling_confirmation_makes_no_api_call(
+        self, diary_view, mock_api, picked_file, monkeypatch
+    ):
         self._answer(monkeypatch, QMessageBox.StandardButton.Cancel)
         diary_view.import_btn.click()
         mock_api["import_diary"].assert_not_called()
@@ -142,7 +195,9 @@ class TestDiaryViewImport:
         diary_view.import_btn.click()
         mock_api["import_diary"].assert_not_called()
 
-    def test_confirming_imports_and_reloads(self, diary_view, mock_api, picked_file, monkeypatch, qtbot):
+    def test_confirming_imports_and_reloads(
+        self, diary_view, mock_api, picked_file, monkeypatch, qtbot
+    ):
         self._answer(monkeypatch, QMessageBox.StandardButton.Yes)
         shown = []
         monkeypatch.setattr(
@@ -158,7 +213,9 @@ class TestDiaryViewImport:
         assert "1 entries gave only a month" in shown[0]
         assert diary_view.import_btn.isEnabled()
 
-    def test_failure_shows_error_dialog(self, diary_view, mock_api, picked_file, monkeypatch, qtbot):
+    def test_failure_shows_error_dialog(
+        self, diary_view, mock_api, picked_file, monkeypatch, qtbot
+    ):
         self._answer(monkeypatch, QMessageBox.StandardButton.Yes)
         errors = []
         monkeypatch.setattr(
@@ -173,7 +230,11 @@ class TestDiaryViewImport:
 
 
 class TestDiaryViewExport:
-    _RESULT = {"xml": "<vt:diary_event>é</vt:diary_event>\n", "exported": 1, "username": "mark lovell"}
+    _RESULT = {
+        "xml": "<vt:diary_event>é</vt:diary_event>\n",
+        "exported": 1,
+        "username": "mark lovell",
+    }
 
     def _save_to(self, monkeypatch, path):
         names = []
@@ -195,7 +256,9 @@ class TestDiaryViewExport:
         )
         return shown
 
-    def test_writes_file_with_suggested_name(self, diary_view, mock_api, tmp_path, monkeypatch, qtbot):
+    def test_writes_file_with_suggested_name(
+        self, diary_view, mock_api, tmp_path, monkeypatch, qtbot
+    ):
         target = tmp_path / "backup"
         names = self._save_to(monkeypatch, target)
         shown = self._capture(monkeypatch, "information")
@@ -209,14 +272,18 @@ class TestDiaryViewExport:
         assert not (tmp_path / "backup.xml.tmp").exists()
         assert diary_view.export_btn.isEnabled()
 
-    def test_cancelling_save_dialog_writes_nothing(self, diary_view, mock_api, tmp_path, monkeypatch, qtbot):
+    def test_cancelling_save_dialog_writes_nothing(
+        self, diary_view, mock_api, tmp_path, monkeypatch, qtbot
+    ):
         names = self._save_to(monkeypatch, "")
         mock_api["export_diary"].return_value = self._RESULT
         diary_view.export_btn.click()
         qtbot.waitUntil(lambda: bool(names), timeout=2000)
         assert list(tmp_path.iterdir()) == []
 
-    def test_empty_diary_skips_save_dialog(self, diary_view, mock_api, tmp_path, monkeypatch, qtbot):
+    def test_empty_diary_skips_save_dialog(
+        self, diary_view, mock_api, tmp_path, monkeypatch, qtbot
+    ):
         names = self._save_to(monkeypatch, tmp_path / "x.xml")
         shown = self._capture(monkeypatch, "information")
         mock_api["export_diary"].return_value = {"xml": "", "exported": 0, "username": "u"}
@@ -224,7 +291,9 @@ class TestDiaryViewExport:
         qtbot.waitUntil(lambda: bool(shown), timeout=2000)
         assert names == []
 
-    def test_write_failure_keeps_existing_backup(self, diary_view, mock_api, tmp_path, monkeypatch, qtbot):
+    def test_write_failure_keeps_existing_backup(
+        self, diary_view, mock_api, tmp_path, monkeypatch, qtbot
+    ):
         target = tmp_path / "old.xml"
         target.write_text("old backup", encoding="utf-8")
         self._save_to(monkeypatch, target)

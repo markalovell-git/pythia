@@ -42,6 +42,7 @@ dev = [
 
 [tool.ruff]
 src = ["."]
+line-length = 100   # for `ruff format`; long string literals it can't split are allowed (E501 off)
 
 [tool.ruff.lint]
 # F  pyflakes: undefined names, unused imports/variables, syntax errors —

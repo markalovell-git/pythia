@@ -28,8 +28,8 @@ _HOUSE_SYSTEM_LABELS = {"placidus": "Placidus", "whole_sign": "Whole Sign"}
 # Which settings field and default the shared Model box maps to, per provider
 _PROVIDER_MODEL_FIELDS = {
     "anthropic": ("anthropic_model", DEFAULT_ANTHROPIC_MODEL),
-    "openai": ("openai_model",    DEFAULT_OPENAI_MODEL),
-    "ollama": ("ollama_model",    DEFAULT_OLLAMA_MODEL),
+    "openai": ("openai_model", DEFAULT_OPENAI_MODEL),
+    "ollama": ("ollama_model", DEFAULT_OLLAMA_MODEL),
 }
 
 
@@ -46,9 +46,9 @@ def _calculate_chart_detail(user_id: str) -> chart_model.ChartData:
 
 
 _AI_PROVIDERS = [
-    ("Ollama (local)",    "ollama"),
+    ("Ollama (local)", "ollama"),
     ("Claude (Anthropic)", "anthropic"),
-    ("ChatGPT (OpenAI)",  "openai"),
+    ("ChatGPT (OpenAI)", "openai"),
 ]
 
 
@@ -61,7 +61,7 @@ class SettingsView(QWidget):
         self._user_id: str | None = None
         self._loaded_house: str = "placidus"
         self._house_worker: ApiWorker | None = None
-        self._ai: dict = {}                        # per-provider keys/models cache
+        self._ai: dict = {}  # per-provider keys/models cache
         self._current_provider: str | None = None  # provider the fields currently show
         self._build_ui()
 
@@ -172,8 +172,7 @@ class SettingsView(QWidget):
     def _refresh_desktop_btn(self):
         installed = desktop_integration.is_installed()
         self.desktop_btn.setText(
-            "Remove from Applications Menu" if installed
-            else "Add to Applications Menu"
+            "Remove from Applications Menu" if installed else "Add to Applications Menu"
         )
 
     def _on_toggle_desktop(self):
@@ -226,7 +225,9 @@ class SettingsView(QWidget):
             self._house_worker.cancel()
         self._house_worker = ApiWorker(_calculate_chart_detail, self._user_id)
         self._house_worker.result.connect(lambda _: self._on_house_saved(new_value))
-        self._house_worker.error.connect(lambda msg: self._on_house_failed(previous, new_value, msg))
+        self._house_worker.error.connect(
+            lambda msg: self._on_house_failed(previous, new_value, msg)
+        )
         self._house_worker.start()
 
     def _on_house_saved(self, new_value: str):
@@ -262,7 +263,7 @@ class SettingsView(QWidget):
         self._stash_provider_fields()
         provider = self.ai_provider_combo.currentData()
         self._current_provider = provider
-        is_ollama = (provider == "ollama")
+        is_ollama = provider == "ollama"
         # Show/hide relevant rows (model row applies to every provider)
         for i in range(self._key_row.count()):
             w = self._key_row.itemAt(i).widget()

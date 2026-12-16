@@ -1,7 +1,7 @@
 import logging
 
 # ── Logging ───────────────────────────────────────────────────────────────────
-LOG_LEVEL = logging.DEBUG       # logging.INFO or logging.WARNING for quieter output
+LOG_LEVEL = logging.DEBUG  # logging.INFO or logging.WARNING for quieter output
 
 # ── Backend server ────────────────────────────────────────────────────────────
 BACKEND_HOST = "127.0.0.1"

@@ -123,11 +123,15 @@ class DiaryView(QWidget):
         )
         self._load_worker.start()
 
-    def _on_entries_loaded(self, entries: list[diary_model.DiaryEntry], select_entry_id: str | None):
+    def _on_entries_loaded(
+        self, entries: list[diary_model.DiaryEntry], select_entry_id: str | None
+    ):
         self._entries = diary_model.order_entries(entries)
         idx = -1
         if select_entry_id:
-            idx = next((i for i, e in enumerate(self._entries) if e.entry_id == select_entry_id), -1)
+            idx = next(
+                (i for i, e in enumerate(self._entries) if e.entry_id == select_entry_id), -1
+            )
         if idx == -1:
             idx = self._index_for_date(self.calendar.selectedDate())
         self._index = idx
@@ -203,7 +207,8 @@ class DiaryView(QWidget):
             try:
                 current = (
                     QDate.fromString(self._entries[self._index].entry_date, "yyyy-MM-dd")
-                    if self._index >= 0 else self._anchor_date
+                    if self._index >= 0
+                    else self._anchor_date
                 )
                 self.calendar.setSelectedDate(current)
             finally:
@@ -220,7 +225,8 @@ class DiaryView(QWidget):
         if not self.form.is_dirty():
             return False
         reply = QMessageBox.question(
-            self, "Discard Changes",
+            self,
+            "Discard Changes",
             "Discard unsaved changes to this entry?",
             QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.Cancel,
         )
@@ -268,7 +274,8 @@ class DiaryView(QWidget):
             QMessageBox.critical(self, "Import Failed", f"Could not read the file:\n{e}")
             return
         reply = QMessageBox.warning(
-            self, "Replace All Diary Entries",
+            self,
+            "Replace All Diary Entries",
             f"This will permanently delete all {len(self._entries)} current diary "
             f"entries for this profile and replace them with the entries in "
             f"{Path(path).name}.\n\nThis cannot be undone.",
@@ -310,7 +317,8 @@ class DiaryView(QWidget):
             return
         if self.form.is_dirty():
             reply = QMessageBox.question(
-                self, "Unsaved Changes",
+                self,
+                "Unsaved Changes",
                 "This entry has unsaved changes, which won't be in the export. Export anyway?",
                 QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.Cancel,
             )
@@ -330,7 +338,8 @@ class DiaryView(QWidget):
         username = re.sub(r"[^\w-]+", "_", result["username"]).strip("_") or "user"
         date_str = QDate.currentDate().toString("yyyy-MM-dd")
         path, _ = QFileDialog.getSaveFileName(
-            self, "Export Diary XML",
+            self,
+            "Export Diary XML",
             str(Path.home() / f"diary_{username}_{date_str}.xml"),
             "XML files (*.xml);;All files (*)",
         )

@@ -54,8 +54,12 @@ class TestOrderEntries:
 
     def test_three_entries_one_day_matches_seed_shape(self):
         untimed = _entry("untimed", "2026-07-19", created_at="2026-01-01T00:00:00")
-        morning = _entry("morning", "2026-07-19", entry_time="07:45", created_at="2026-01-01T00:00:01")
-        evening = _entry("evening", "2026-07-19", entry_time="19:30", created_at="2026-01-01T00:00:02")
+        morning = _entry(
+            "morning", "2026-07-19", entry_time="07:45", created_at="2026-01-01T00:00:01"
+        )
+        evening = _entry(
+            "evening", "2026-07-19", entry_time="19:30", created_at="2026-01-01T00:00:02"
+        )
         result = order_entries([evening, untimed, morning])
         assert [e.entry_id for e in result] == ["untimed", "morning", "evening"]
 

@@ -5,11 +5,11 @@ from app.common.constants import ANGLE_NAMES
 from app.frontend import api_client
 
 _ASPECT_ANGLES = {
-    "conjunction": (0,   8),
-    "sextile":     (60,  6),
-    "square":      (90,  8),
-    "trine":       (120, 8),
-    "opposition":  (180, 8),
+    "conjunction": (0, 8),
+    "sextile": (60, 6),
+    "square": (90, 8),
+    "trine": (120, 8),
+    "opposition": (180, 8),
 }
 
 
@@ -51,7 +51,7 @@ class Transit:
 @dataclass
 class TransitWindow:
     start: str  # "YYYY-MM-DD"
-    end: str    # "YYYY-MM-DD"
+    end: str  # "YYYY-MM-DD"
 
 
 @dataclass
@@ -105,14 +105,20 @@ def load_transits(user_id: str, date: str | None = None) -> TransitData:
             natal_planet=t["natal_planet"],
             aspect=t["aspect"],
             orb=t["orb"],
-            transit_position=PlanetPosition(**{
-                k: v for k, v in t["transit_position"].items()
-                if k in ("longitude", "sign", "degree", "retrograde")
-            }),
-            natal_position=PlanetPosition(**{
-                k: v for k, v in t["natal_position"].items()
-                if k in ("longitude", "sign", "degree", "retrograde")
-            }),
+            transit_position=PlanetPosition(
+                **{
+                    k: v
+                    for k, v in t["transit_position"].items()
+                    if k in ("longitude", "sign", "degree", "retrograde")
+                }
+            ),
+            natal_position=PlanetPosition(
+                **{
+                    k: v
+                    for k, v in t["natal_position"].items()
+                    if k in ("longitude", "sign", "degree", "retrograde")
+                }
+            ),
             score=t.get("score", 0.0),
             peak_score=t.get("peak_score", 0.0),
             category=t.get("category", "background"),
@@ -129,6 +135,7 @@ def load_transits(user_id: str, date: str | None = None) -> TransitData:
 def format_transit_dates(windows: list[TransitWindow]) -> str:
     """Format transit windows as e.g. 'Apr 28–May 15' or 'Apr 1–15,  May 3–20' (retrograde loop)."""
     from datetime import datetime as _dt
+
     parts = []
     for w in windows:
         s = _dt.strptime(w.start, "%Y-%m-%d")
@@ -177,8 +184,10 @@ def load_sky_aspects(user_id: str, date: str | None = None) -> list[Aspect]:
     if not raw:
         return []
     return sorted(
-        [Aspect(planet1=a["planet1"], planet2=a["planet2"], aspect=a["aspect"], orb=a["orb"])
-         for a in raw["aspects"]],
+        [
+            Aspect(planet1=a["planet1"], planet2=a["planet2"], aspect=a["aspect"], orb=a["orb"])
+            for a in raw["aspects"]
+        ],
         key=lambda a: a.orb,
     )
 
@@ -219,13 +228,13 @@ def set_house_system(user_id: str, house_system: str) -> None:
 def get_ai_settings(user_id: str) -> dict:
     raw = api_client.get_user_settings(user_id)
     return {
-        "ai_provider":     raw.get("ai_provider"),
-        "anthropic_key":   raw.get("anthropic_key"),
-        "openai_key":      raw.get("openai_key"),
+        "ai_provider": raw.get("ai_provider"),
+        "anthropic_key": raw.get("anthropic_key"),
+        "openai_key": raw.get("openai_key"),
         "anthropic_model": raw.get("anthropic_model"),
-        "openai_model":    raw.get("openai_model"),
-        "ollama_url":      raw.get("ollama_url"),
-        "ollama_model":    raw.get("ollama_model"),
+        "openai_model": raw.get("openai_model"),
+        "ollama_url": raw.get("ollama_url"),
+        "ollama_model": raw.get("ollama_model"),
     }
 
 
@@ -256,7 +265,7 @@ def compute_natal_aspects(chart: ChartData) -> list[Aspect]:
     planets = list(chart.positions.items())
     results = []
     for i, (name1, pos1) in enumerate(planets):
-        for name2, pos2 in planets[i + 1:]:
+        for name2, pos2 in planets[i + 1 :]:
             if name1 in ANGLE_NAMES and name2 in ANGLE_NAMES:
                 continue
             diff = abs(pos1.longitude - pos2.longitude) % 360
@@ -264,14 +273,16 @@ def compute_natal_aspects(chart: ChartData) -> list[Aspect]:
                 diff = 360 - diff
             for aspect_name, (angle, orb) in _ASPECT_ANGLES.items():
                 if abs(diff - angle) <= orb:
-                    results.append(Aspect(
-                        planet1=name1, planet2=name2,
-                        aspect=aspect_name,
-                        orb=round(abs(diff - angle), 2),
-                    ))
+                    results.append(
+                        Aspect(
+                            planet1=name1,
+                            planet2=name2,
+                            aspect=aspect_name,
+                            orb=round(abs(diff - angle), 2),
+                        )
+                    )
                     break
     return sorted(results, key=lambda a: a.orb)
-
 
 
 _PLANET_POSITION_KEYS = {"longitude", "sign", "degree", "retrograde"}

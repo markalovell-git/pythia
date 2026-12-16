@@ -12,9 +12,7 @@ from app.common.database import Base, get_db
 # database. Never a file: a relative "./test.db" landed in whatever directory
 # pytest ran from, and fsyncing it on every create/drop made the suite ~40x
 # slower. The production engine (SQLCipher) is covered by tests/test_init_db.py.
-engine = create_engine(
-    "sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool
-)
+engine = create_engine("sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool)
 TestingSessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
 
@@ -55,13 +53,16 @@ def client():
 
 @pytest.fixture
 def created_user(client):
-    response = client.post("/api/submit_user_data", json={
-        "username": "jdoe",
-        "name": "John Doe",
-        "birth_datetime": "1990-06-15T08:30:00",
-        "birth_timezone": "America/Chicago",
-        "birth_location": "Chicago, IL",
-        "birth_lat": 41.8781,
-        "birth_lon": -87.6298,
-    })
+    response = client.post(
+        "/api/submit_user_data",
+        json={
+            "username": "jdoe",
+            "name": "John Doe",
+            "birth_datetime": "1990-06-15T08:30:00",
+            "birth_timezone": "America/Chicago",
+            "birth_location": "Chicago, IL",
+            "birth_lat": 41.8781,
+            "birth_lon": -87.6298,
+        },
+    )
     return response.json()["user_id"]

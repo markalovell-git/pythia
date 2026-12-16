@@ -24,6 +24,7 @@ Usage:
     uv run python scripts/seed_diary.py --username Mark --dry-run
     uv run python scripts/seed_diary.py --username Mark --remove
 """
+
 import argparse
 import sys
 import uuid
@@ -41,10 +42,10 @@ _NAMESPACE = uuid.UUID("f11a7e3e-3a4d-4e0a-9a12-123456789abc")
 
 # (days-after-base, entry_time or None, title, content)
 _SEED = [
-    (0,  "08:30", "Early start", "Up before the alarm, felt clear-headed."),
-    (39, None,    "A day without hours", "No particular time attached to this one."),
+    (0, "08:30", "Early start", "Up before the alarm, felt clear-headed."),
+    (39, None, "A day without hours", "No particular time attached to this one."),
     (59, "21:15", "Late thoughts", "Winding down, thinking back over the week."),
-    (76, None,    "Woke unplaced", "First entry of the day, no time noted."),
+    (76, None, "Woke unplaced", "First entry of the day, no time noted."),
     (76, "07:45", "Morning walk", "Walked the long way round; good light."),
     (76, "19:30", "Evening, three of three", "Third entry logged today, in the evening."),
 ]
@@ -67,6 +68,7 @@ def _print_plan(rows, user_label: str, verb: str):
 
 
 # ── API mode ─────────────────────────────────────────────────────────────────
+
 
 def _api_available() -> bool:
     try:
@@ -152,6 +154,7 @@ def _run_via_api(args):
 
 # ── Direct-DB mode ───────────────────────────────────────────────────────────
 
+
 def _run_direct(args):
     from app.common.database import DiaryEntry, SessionLocal, UserData, init_db
 
@@ -182,10 +185,7 @@ def _run_direct(args):
 
         label = next((u.username for u in users if u.user_id == user_id), user_id)
         rows = _planned()
-        ids = [
-            str(uuid.uuid5(_NAMESPACE, f"{d}:{t}:{title}"))
-            for d, t, title, _ in rows
-        ]
+        ids = [str(uuid.uuid5(_NAMESPACE, f"{d}:{t}:{title}")) for d, t, title, _ in rows]
 
         if args.remove:
             if args.dry_run:
@@ -205,20 +205,24 @@ def _run_direct(args):
             return
 
         base_created = datetime(2026, 7, 28, 9, 0, 0)
-        for i, ((entry_date, entry_time, title, content), entry_id) in enumerate(zip(rows, ids, strict=True)):
+        for i, ((entry_date, entry_time, title, content), entry_id) in enumerate(
+            zip(rows, ids, strict=True)
+        ):
             created_at = base_created + timedelta(minutes=i)  # fixes insertion order
-            db.merge(DiaryEntry(
-                entry_id=entry_id,
-                user_id=user_id,
-                entry_date=entry_date,
-                content=content,
-                created_at=created_at,
-                updated_at=created_at,
-                title=title,
-                categories="|unsorted|",
-                entry_time=entry_time,
-                segment_start=0,
-            ))
+            db.merge(
+                DiaryEntry(
+                    entry_id=entry_id,
+                    user_id=user_id,
+                    entry_date=entry_date,
+                    content=content,
+                    created_at=created_at,
+                    updated_at=created_at,
+                    title=title,
+                    categories="|unsorted|",
+                    entry_time=entry_time,
+                    segment_start=0,
+                )
+            )
         db.commit()
         _print_plan(rows, label, "Seeded")
     finally:
@@ -231,7 +235,9 @@ def main():
     parser.add_argument("--username", help="User to seed entries for, by username")
     parser.add_argument("--list-users", action="store_true", help="List profiles and exit")
     parser.add_argument("--remove", action="store_true", help="Delete the seeded entries instead")
-    parser.add_argument("--dry-run", action="store_true", help="Print what would happen, do nothing")
+    parser.add_argument(
+        "--dry-run", action="store_true", help="Print what would happen, do nothing"
+    )
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--via-api", action="store_true", help="Write through the running backend")
     mode.add_argument("--direct", action="store_true", help="Open the encrypted DB directly")

@@ -5,6 +5,7 @@ responses through httpx.MockTransport, and runtime.appimage_path points at a
 fake image in tmp_path. Every failure case must leave the running image
 untouched and no partial download behind.
 """
+
 import contextlib
 import os
 import stat
@@ -21,8 +22,10 @@ NEW_SIZE = len(NEW)
 
 
 def _release(size=NEW_SIZE, name="Pythia-x86_64.AppImage", url=ASSET_URL):
-    return {"tag_name": "v9.9.9",
-            "assets": [{"name": name, "browser_download_url": url, "size": size}]}
+    return {
+        "tag_name": "v9.9.9",
+        "assets": [{"name": name, "browser_download_url": url, "size": size}],
+    }
 
 
 @pytest.fixture
@@ -62,6 +65,7 @@ def _leftovers(target):
 
 # ── Success ────────────────────────────────────────────────────────────────────
 
+
 def test_installs_new_image_keeps_backup_and_is_executable(appimage, serve):
     serve(lambda request: httpx.Response(200, content=NEW))
 
@@ -70,7 +74,7 @@ def test_installs_new_image_keeps_backup_and_is_executable(appimage, serve):
     assert appimage.read_bytes() == NEW
     assert stat.S_IMODE(appimage.stat().st_mode) == 0o755
     assert appimage.with_name(appimage.name + ".bak").read_bytes() == OLD
-    assert _leftovers(appimage) == [appimage.name + ".bak"]   # no .new left
+    assert _leftovers(appimage) == [appimage.name + ".bak"]  # no .new left
 
 
 def test_follows_github_redirect_to_the_download_host(appimage, serve):
@@ -98,6 +102,7 @@ def test_failed_backup_does_not_block_the_update(appimage, serve, monkeypatch):
 
 # ── Refusals before any download ───────────────────────────────────────────────
 
+
 def test_not_running_as_appimage(monkeypatch, serve):
     requests = serve(lambda request: httpx.Response(200, content=NEW))
     monkeypatch.setattr(updater.runtime, "appimage_path", lambda: None)
@@ -105,11 +110,14 @@ def test_not_running_as_appimage(monkeypatch, serve):
     assert requests == []
 
 
-@pytest.mark.parametrize("release", [
-    {"tag_name": "v9.9.9", "assets": []},
-    _release(name="Pythia-aarch64.AppImage"),
-    _release(url=None),
-])
+@pytest.mark.parametrize(
+    "release",
+    [
+        {"tag_name": "v9.9.9", "assets": []},
+        _release(name="Pythia-aarch64.AppImage"),
+        _release(url=None),
+    ],
+)
 def test_release_without_our_asset_is_refused(appimage, serve, release):
     requests = serve(lambda request: httpx.Response(200, content=NEW))
     ok, message = updater.apply_update(release)
@@ -120,18 +128,22 @@ def test_release_without_our_asset_is_refused(appimage, serve, release):
 
 # ── Failures during download: running image untouched, nothing left behind ─────
 
+
 class _DropsMidway(httpx.SyncByteStream):
     def __iter__(self):
         yield NEW[:1000]
         raise httpx.ReadError("connection reset")
 
 
-@pytest.mark.parametrize("response, error", [
-    (lambda: httpx.Response(200, content=NEW[:-10]), "size mismatch"),   # truncated
-    (lambda: httpx.Response(200, content=NEW + b"x"), "size mismatch"),  # too long
-    (lambda: httpx.Response(404), "404"),
-    (lambda: httpx.Response(200, stream=_DropsMidway()), "connection reset"),
-])
+@pytest.mark.parametrize(
+    "response, error",
+    [
+        (lambda: httpx.Response(200, content=NEW[:-10]), "size mismatch"),  # truncated
+        (lambda: httpx.Response(200, content=NEW + b"x"), "size mismatch"),  # too long
+        (lambda: httpx.Response(404), "404"),
+        (lambda: httpx.Response(200, stream=_DropsMidway()), "connection reset"),
+    ],
+)
 def test_failed_download_leaves_running_image_untouched(appimage, serve, response, error):
     serve(lambda request: response())
 
@@ -140,4 +152,4 @@ def test_failed_download_leaves_running_image_untouched(appimage, serve, respons
     assert not ok and error in message
     assert appimage.read_bytes() == OLD
     assert os.access(appimage, os.X_OK)
-    assert _leftovers(appimage) == []        # no .new, and no .bak either
+    assert _leftovers(appimage) == []  # no .new, and no .bak either

@@ -18,53 +18,62 @@ def _event(entry_date="2 Feb 1991", extra="", description="A day."):
 
 
 class TestParseDiaryXml:
-    @pytest.mark.parametrize("raw,expected", [
-        ("2 Feb 1991", date(1991, 2, 2)),
-        ("07 December 2025", date(2025, 12, 7)),
-        ("06 Dec, 2025", date(2025, 12, 6)),
-        ("4 October, 2025", date(2025, 10, 4)),
-        ("Feb 27 2019", date(2019, 2, 27)),
-        ("Oct 14, 2025", date(2025, 10, 14)),
-        ("April 25, 2025", date(2025, 4, 25)),
-        ("May 1 2016", date(2016, 5, 1)),
-        ("28 Sept 2019", date(2019, 9, 28)),
-        ("Sept 1 2020", date(2020, 9, 1)),
-        ("6 September 2025", date(2025, 9, 6)),
-        ("16 april 2019", date(2019, 4, 16)),
-        ("18 sep 2019", date(2019, 9, 18)),
-    ])
+    @pytest.mark.parametrize(
+        "raw,expected",
+        [
+            ("2 Feb 1991", date(1991, 2, 2)),
+            ("07 December 2025", date(2025, 12, 7)),
+            ("06 Dec, 2025", date(2025, 12, 6)),
+            ("4 October, 2025", date(2025, 10, 4)),
+            ("Feb 27 2019", date(2019, 2, 27)),
+            ("Oct 14, 2025", date(2025, 10, 14)),
+            ("April 25, 2025", date(2025, 4, 25)),
+            ("May 1 2016", date(2016, 5, 1)),
+            ("28 Sept 2019", date(2019, 9, 28)),
+            ("Sept 1 2020", date(2020, 9, 1)),
+            ("6 September 2025", date(2025, 9, 6)),
+            ("16 april 2019", date(2019, 4, 16)),
+            ("18 sep 2019", date(2019, 9, 18)),
+        ],
+    )
     def test_full_date_formats(self, raw, expected):
         entry = parse_diary_xml(_event(raw))[0]
         assert entry.entry_date == expected
         assert entry.month_only is False
 
-    @pytest.mark.parametrize("raw,expected", [
-        ("Jun 1992", date(1992, 6, 1)),
-        ("April 2017", date(2017, 4, 1)),
-    ])
+    @pytest.mark.parametrize(
+        "raw,expected",
+        [
+            ("Jun 1992", date(1992, 6, 1)),
+            ("April 2017", date(2017, 4, 1)),
+        ],
+    )
     def test_month_only_becomes_first_of_month(self, raw, expected):
         entry = parse_diary_xml(_event(raw))[0]
         assert entry.entry_date == expected
         assert entry.month_only is True
 
-    @pytest.mark.parametrize("raw,expected", [
-        ("3:00pm", "15:00"),
-        ("12:30am", "00:30"),
-        ("12:30pm", "12:30"),
-        ("9:05", "09:05"),
-        ("00:00", "00:00"),
-        ("2h", "12:01"),
-        ("25:00", "12:01"),
-        ("13:00pm", "12:01"),
-        # Boundaries: last valid value on each side, then first invalid one.
-        ("23:59", "23:59"),
-        ("24:00", "12:01"),
-        ("12:60", "12:01"),
-        ("1:00am", "01:00"),
-        ("11:59pm", "23:59"),
-        ("0:30pm", "12:01"),
-        ("0:30am", "12:01"),
-    ])
+    @pytest.mark.parametrize(
+        "raw,expected",
+        [
+            ("3:00pm", "15:00"),
+            ("12:30am", "00:30"),
+            ("12:30pm", "12:30"),
+            ("9:05", "09:05"),
+            ("00:00", "00:00"),
+            ("2h", "12:01"),
+            ("25:00", "12:01"),
+            ("13:00pm", "12:01"),
+            # Boundaries: last valid value on each side, then first invalid one.
+            ("23:59", "23:59"),
+            ("24:00", "12:01"),
+            ("12:60", "12:01"),
+            ("1:00am", "01:00"),
+            ("11:59pm", "23:59"),
+            ("0:30pm", "12:01"),
+            ("0:30am", "12:01"),
+        ],
+    )
     def test_time_normalised(self, raw, expected):
         entry = parse_diary_xml(_event(extra=f"<vt:time>{raw}</vt:time>\n"))[0]
         assert entry.entry_time == expected
@@ -77,12 +86,16 @@ class TestParseDiaryXml:
         assert entry.content == "Tracey & Steve & Joe &W"
 
     def test_all_fields_mapped(self):
-        entry = parse_diary_xml(_event(extra=(
-            "<vt:destination>Toronto</vt:destination>\n"
-            "<vt:title>The title</vt:title>\n"
-            "<vt:visuals>Red beret</vt:visuals>\n"
-            "<vt:segment_start>\n<vt:color>255,0,0</vt:color>\n</vt:segment_start>\n"
-        )))[0]
+        entry = parse_diary_xml(
+            _event(
+                extra=(
+                    "<vt:destination>Toronto</vt:destination>\n"
+                    "<vt:title>The title</vt:title>\n"
+                    "<vt:visuals>Red beret</vt:visuals>\n"
+                    "<vt:segment_start>\n<vt:color>255,0,0</vt:color>\n</vt:segment_start>\n"
+                )
+            )
+        )[0]
         assert entry.categories == "|landmark|travel|"
         assert entry.location == "Dallas"
         assert entry.destination == "Toronto"
@@ -147,24 +160,30 @@ class TestImportEndpoint:
         assert [e["content"] for e in _entries(client, created_user)] == ["new"]
 
     def test_other_users_entries_untouched(self, client, created_user):
-        other = client.post("/api/submit_user_data", json={
-            "username": "other",
-            "name": "Other Person",
-            "birth_datetime": "1985-01-01T12:00:00",
-            "birth_timezone": "America/Chicago",
-            "birth_location": "Chicago, IL",
-            "birth_lat": 41.8781,
-            "birth_lon": -87.6298,
-        }).json()["user_id"]
+        other = client.post(
+            "/api/submit_user_data",
+            json={
+                "username": "other",
+                "name": "Other Person",
+                "birth_datetime": "1985-01-01T12:00:00",
+                "birth_timezone": "America/Chicago",
+                "birth_location": "Chicago, IL",
+                "birth_lat": 41.8781,
+                "birth_lon": -87.6298,
+            },
+        ).json()["user_id"]
         _create_entry(client, other, "theirs")
         assert _import(client, created_user, _event()).status_code == 200
         assert [e["content"] for e in _entries(client, other)] == ["theirs"]
 
-    @pytest.mark.parametrize("bad", [
-        "",
-        "<vt:diary_event><vt:date>2 Feb 1991",
-        _event() + _event("sometime"),
-    ])
+    @pytest.mark.parametrize(
+        "bad",
+        [
+            "",
+            "<vt:diary_event><vt:date>2 Feb 1991",
+            _event() + _event("sometime"),
+        ],
+    )
     def test_bad_file_leaves_existing_entries_intact(self, client, created_user, bad):
         _create_entry(client, created_user)
         resp = _import(client, created_user, bad)
@@ -217,8 +236,16 @@ def _export(client, user_id):
 
 
 _COMPARED_FIELDS = (
-    "entry_date", "entry_time", "content", "title", "visual_cues", "categories",
-    "location_name", "destination_name", "segment_start", "segment_color",
+    "entry_date",
+    "entry_time",
+    "content",
+    "title",
+    "visual_cues",
+    "categories",
+    "location_name",
+    "destination_name",
+    "segment_start",
+    "segment_color",
 )
 
 
@@ -228,13 +255,16 @@ def _comparable(client, user_id):
 
 class TestExportEndpoint:
     def test_round_trip_preserves_every_field(self, client, created_user):
-        full = _event(extra=(
-            "<vt:time>3:00pm</vt:time>\n"
-            "<vt:destination>Toronto</vt:destination>\n"
-            "<vt:title>Tracey &amp; Steve &lt;party&gt;</vt:title>\n"
-            "<vt:visuals>Red beret</vt:visuals>\n"
-            "<vt:segment_start>\n<vt:color>255,0,0</vt:color>\n</vt:segment_start>\n"
-        ), description="Line one.\nLine two &amp; more.")
+        full = _event(
+            extra=(
+                "<vt:time>3:00pm</vt:time>\n"
+                "<vt:destination>Toronto</vt:destination>\n"
+                "<vt:title>Tracey &amp; Steve &lt;party&gt;</vt:title>\n"
+                "<vt:visuals>Red beret</vt:visuals>\n"
+                "<vt:segment_start>\n<vt:color>255,0,0</vt:color>\n</vt:segment_start>\n"
+            ),
+            description="Line one.\nLine two &amp; more.",
+        )
         _import(client, created_user, full + _event("Jun 1992") + _event(description="third"))
         before = _comparable(client, created_user)
 
@@ -252,9 +282,14 @@ class TestExportEndpoint:
         assert "<?xml" not in xml
 
     def test_segment_without_color_and_empty_content_round_trip(self, client, created_user):
-        client.post(f"/api/create_diary_entry/{created_user}", json={
-            "entry_date": "2000-01-01", "content": "", "segment_start": True,
-        })
+        client.post(
+            f"/api/create_diary_entry/{created_user}",
+            json={
+                "entry_date": "2000-01-01",
+                "content": "",
+                "segment_start": True,
+            },
+        )
         before = _comparable(client, created_user)
         xml = _export(client, created_user)["xml"]
         assert _import(client, created_user, xml).status_code == 200
@@ -268,15 +303,18 @@ class TestExportEndpoint:
         assert _entries(client, created_user)[0]["content"] == "badchar"
 
     def test_only_this_users_entries_exported(self, client, created_user):
-        other = client.post("/api/submit_user_data", json={
-            "username": "other",
-            "name": "Other Person",
-            "birth_datetime": "1985-01-01T12:00:00",
-            "birth_timezone": "America/Chicago",
-            "birth_location": "Chicago, IL",
-            "birth_lat": 41.8781,
-            "birth_lon": -87.6298,
-        }).json()["user_id"]
+        other = client.post(
+            "/api/submit_user_data",
+            json={
+                "username": "other",
+                "name": "Other Person",
+                "birth_datetime": "1985-01-01T12:00:00",
+                "birth_timezone": "America/Chicago",
+                "birth_location": "Chicago, IL",
+                "birth_lat": 41.8781,
+                "birth_lon": -87.6298,
+            },
+        ).json()["user_id"]
         _create_entry(client, other, "theirs")
         _create_entry(client, created_user, "mine")
         xml = _export(client, created_user)["xml"]

@@ -7,6 +7,7 @@ confirmation) downloads the new AppImage and swaps it in place.
 The updater only acts when running as an AppImage (see
 ``app.common.runtime.can_self_update``); development runs skip it.
 """
+
 import os
 import re
 import shutil
@@ -58,9 +59,7 @@ def _parse_semver(tag: str) -> tuple:
 def fetch_latest_release() -> dict | None:
     """Return the latest release dict from GitHub, or None on any failure."""
     try:
-        resp = httpx.get(
-            _LATEST_URL, timeout=8, headers=_API_HEADERS, follow_redirects=True
-        )
+        resp = httpx.get(_LATEST_URL, timeout=8, headers=_API_HEADERS, follow_redirects=True)
         resp.raise_for_status()
         return resp.json()
     except Exception as e:

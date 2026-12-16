@@ -4,6 +4,7 @@ The wheel itself (painting, hit-testing) lives in chart_wheel.py; the info
 panel's HTML builders live in chart_info.py. This module wires them to the
 API workers and each other.
 """
+
 from datetime import datetime
 
 from PyQt6.QtCore import QEvent, Qt, QUrl, pyqtSignal
@@ -37,28 +38,31 @@ from app.frontend.widgets.chart_wheel import (
 from app.frontend.workers.api_worker import ApiWorker
 
 # ── UI dimensions (px) ───────────────────────────────────────────────────────
-SIDEBAR_MIN        = 340
-SIDEBAR_MAX        = 550
-SIDEBAR_WIDTH_FRAC = 0.20   # sidebar width as fraction of total window width
+SIDEBAR_MIN = 340
+SIDEBAR_MAX = 550
+SIDEBAR_WIDTH_FRAC = 0.20  # sidebar width as fraction of total window width
 
-INFO_COL_WIDTH     = 255
-HEADER_HEIGHT      = 40
-STATUS_HEIGHT      = 20
-RECALC_BTN_WIDTH   = 110
-TABLE_DEGREE_COL_W = 72   # fixed width of the degree column in the planet table
+INFO_COL_WIDTH = 255
+HEADER_HEIGHT = 40
+STATUS_HEIGHT = 20
+RECALC_BTN_WIDTH = 110
+TABLE_DEGREE_COL_W = 72  # fixed width of the degree column in the planet table
 
 _ASPECT_ABBR = {
-    "conjunction": "cnj", "sextile": "sxt", "square": "sqr",
-    "trine": "tri", "opposition": "opp",
+    "conjunction": "cnj",
+    "sextile": "sxt",
+    "square": "sqr",
+    "trine": "tri",
+    "opposition": "opp",
 }
 
-_DETAIL_ROLE = Qt.ItemDataRole.UserRole + 1   # (natal_planet, aspect) tuple
+_DETAIL_ROLE = Qt.ItemDataRole.UserRole + 1  # (natal_planet, aspect) tuple
 
 
 class _TransitList(QListWidget):
-    transit_entered = pyqtSignal(str)                # planet name → wheel highlight
-    transit_detail  = pyqtSignal(str, str, str)      # transit_planet, natal_planet, aspect
-    transit_left    = pyqtSignal()
+    transit_entered = pyqtSignal(str)  # planet name → wheel highlight
+    transit_detail = pyqtSignal(str, str, str)  # transit_planet, natal_planet, aspect
+    transit_left = pyqtSignal()
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -117,16 +121,16 @@ class ChartView(QWidget):
         self._transit_windows: dict[tuple, list[chart_model.TransitWindow]] = {}
         self._sky_windows: dict[tuple, list[chart_model.TransitWindow]] = {}
         self._planet_names: list[str] = []
-        self._table_mode: str = "natal"   # "natal" or "transit"
+        self._table_mode: str = "natal"  # "natal" or "transit"
         self._locked_planet: str = ""
         self._locked_transit: str = ""
-        self._panel_expanded: set[str] = {"placement"}   # expanded by default
+        self._panel_expanded: set[str] = {"placement"}  # expanded by default
         self._build_ui()
 
     def resizeEvent(self, event):
         super().resizeEvent(event)
         sidebar_w = max(SIDEBAR_MIN, min(SIDEBAR_MAX, round(self.width() * SIDEBAR_WIDTH_FRAC)))
-        wheel_w   = max(0, self.width() - INFO_COL_WIDTH - sidebar_w)
+        wheel_w = max(0, self.width() - INFO_COL_WIDTH - sidebar_w)
         self._splitter.setSizes([INFO_COL_WIDTH, wheel_w, sidebar_w])
 
     def _build_ui(self):
@@ -291,7 +295,9 @@ class ChartView(QWidget):
         except ValueError:
             birth_str = user.birth_datetime
         parts = [p.strip() for p in user.birth_location.split(",")]
-        location_str = ", ".join([parts[0], parts[-2], parts[-1]]) if len(parts) >= 3 else user.birth_location
+        location_str = (
+            ", ".join([parts[0], parts[-2], parts[-1]]) if len(parts) >= 3 else user.birth_location
+        )
         self.user_name_label.setText(user.name)
         self.user_birth_label.setText(birth_str)
         self.user_location_label.setText(location_str)
@@ -312,9 +318,13 @@ class ChartView(QWidget):
     def _fetch_transits(self):
         if not self._user_id:
             return
-        for w in (self._transit_worker, self._transit_aspect_worker,
-                  self._transit_windows_worker, self._sky_windows_worker,
-                  self._sky_aspect_worker):
+        for w in (
+            self._transit_worker,
+            self._transit_aspect_worker,
+            self._transit_windows_worker,
+            self._sky_windows_worker,
+            self._sky_aspect_worker,
+        ):
             if w is not None:
                 w.cancel()
         self._transit_worker = ApiWorker(chart_model.load_transit_positions, self._user_id)
@@ -387,8 +397,7 @@ class ChartView(QWidget):
 
     def _on_transit_windows(self, results: list[chart_model.TransitWindowResult]):
         self._transit_windows = {
-            (r.transit_planet, r.natal_planet, r.aspect): r.windows
-            for r in results
+            (r.transit_planet, r.natal_planet, r.aspect): r.windows for r in results
         }
         self._populate_transit_list()
         if shown_transit := self._locked_transit or self.wheel.hovered_transit:
@@ -397,10 +406,7 @@ class ChartView(QWidget):
             self._show_planet_info(shown_natal)
 
     def _on_sky_windows(self, results: list[chart_model.SkyWindowResult]):
-        self._sky_windows = {
-            (r.planet1, r.planet2, r.aspect): r.windows
-            for r in results
-        }
+        self._sky_windows = {(r.planet1, r.planet2, r.aspect): r.windows for r in results}
         shown = self._locked_transit or self.wheel.hovered_transit
         if shown:
             self._show_transit_info(shown)
@@ -562,7 +568,11 @@ class ChartView(QWidget):
             return
         if name:
             self._show_sign_info(name)
-        elif not self.wheel.hovered and not self.wheel.hovered_house and not self.wheel.hovered_transit:
+        elif (
+            not self.wheel.hovered
+            and not self.wheel.hovered_house
+            and not self.wheel.hovered_transit
+        ):
             self._show_planet_info("")
 
     def _on_house_hover(self, hnum: int):
@@ -570,7 +580,11 @@ class ChartView(QWidget):
             return
         if hnum:
             self._show_house_info(hnum)
-        elif not self.wheel.hovered and not self.wheel.hovered_sign and not self.wheel.hovered_transit:
+        elif (
+            not self.wheel.hovered
+            and not self.wheel.hovered_sign
+            and not self.wheel.hovered_transit
+        ):
             self._show_planet_info("")
 
     def _on_info_anchor(self, url: QUrl):

@@ -9,6 +9,7 @@ The launcher's ``StartupWMClass`` matches the Wayland app_id the GUI advertises
 via ``QGuiApplication.setDesktopFileName(WM_CLASS)`` so the dock binds to the
 running window (correct icon, no ghost/duplicate entry, pinnable).
 """
+
 import os
 import shutil
 import subprocess
@@ -55,7 +56,7 @@ def is_installed() -> bool:
 
 def _bundled_icon() -> Path | None:
     for cand in (
-        runtime.resource_dir() / "pythia.svg",              # frozen bundle
+        runtime.resource_dir() / "pythia.svg",  # frozen bundle
         runtime.resource_dir() / "packaging" / "pythia.svg",  # source tree
     ):
         if cand.exists():

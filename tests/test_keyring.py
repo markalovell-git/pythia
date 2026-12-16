@@ -4,6 +4,7 @@ The autouse isolated_secrets fixture turns the keyring off for every other
 test; these turn it back on with a fake keyring module so the user's real
 keyring is never touched. paths.db_path points into tmp_path.
 """
+
 import sqlite3
 import sys
 
@@ -64,6 +65,7 @@ def _make_plaintext_db():
 
 
 # ── Database key ───────────────────────────────────────────────────────────────
+
 
 def test_db_key_comes_from_the_keyring(fake_keyring):
     fake_keyring.store[DB_KEY] = "cd" * 32
@@ -128,6 +130,7 @@ def test_empty_db_file_is_not_treated_as_encrypted(fake_keyring):
 
 
 # ── API keys ───────────────────────────────────────────────────────────────────
+
 
 def test_api_key_round_trips_through_the_keyring(fake_keyring):
     assert secrets.set_api_key("u1", "anthropic", "sk-ant-1") is None  # nothing in the DB

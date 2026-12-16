@@ -31,7 +31,9 @@ def test_geocode_empty_query(client):
 
 
 def test_geocode_network_error(client):
-    with patch("app.backend.geocode_router.geocode_location", side_effect=httpx.ConnectError("timeout")):
+    with patch(
+        "app.backend.geocode_router.geocode_location", side_effect=httpx.ConnectError("timeout")
+    ):
         response = client.get("/api/geocode", params={"q": "Chicago, IL"})
     assert response.status_code == 503
 

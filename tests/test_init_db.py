@@ -5,6 +5,7 @@ paths.db_path is pointed at a temp file, and the autouse isolated_secrets
 fixture supplies a throwaway DB key, so the user's own database and keyring
 are never touched.
 """
+
 import sqlite3
 
 import pytest
@@ -64,12 +65,27 @@ def test_init_db_migrates_and_encrypts_a_legacy_plaintext_db(real_db):
 
     assert real_db.read_bytes()[:16] != database._SQLITE_MAGIC
     settings_cols = _columns(real_db, "user_settings")
-    for col in ("ai_provider", "anthropic_key", "openai_key", "anthropic_model",
-                "openai_model", "ollama_url", "ollama_model"):
+    for col in (
+        "ai_provider",
+        "anthropic_key",
+        "openai_key",
+        "anthropic_model",
+        "openai_model",
+        "ollama_url",
+        "ollama_model",
+    ):
         assert col in settings_cols, col
     diary_cols = _columns(real_db, "diary_entries")
-    for col in ("title", "visual_cues", "categories", "entry_time", "location_id",
-                "destination_id", "segment_start", "segment_color"):
+    for col in (
+        "title",
+        "visual_cues",
+        "categories",
+        "entry_time",
+        "location_id",
+        "destination_id",
+        "segment_start",
+        "segment_color",
+    ):
         assert col in diary_cols, col
 
     db = database.SessionLocal()
@@ -84,8 +100,11 @@ def test_init_db_moves_plaintext_api_keys_out_of_the_db(real_db):
     plain = create_engine(f"sqlite:///{real_db}")
     database.Base.metadata.create_all(bind=plain)
     with sessionmaker(bind=plain)() as s:
-        s.add(database.UserSettings(
-            user_id="u1", zodiac_system="tropical", anthropic_key="sk-ant-plain"))
+        s.add(
+            database.UserSettings(
+                user_id="u1", zodiac_system="tropical", anthropic_key="sk-ant-plain"
+            )
+        )
         s.commit()
     plain.dispose()
 

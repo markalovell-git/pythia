@@ -24,6 +24,7 @@ class BackendWorker(QThread):
         # frozen PyInstaller build statically pulls in the backend package.
         from app.backend.main import app as fastapi_app
         from app.common.database import init_db
+
         try:
             init_db()
         except Exception as e:

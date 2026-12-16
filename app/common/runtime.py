@@ -3,6 +3,7 @@
 Centralizes the `sys.frozen` / `sys._MEIPASS` / `$APPIMAGE` checks that would
 otherwise be scattered across version, paths, and the updater.
 """
+
 import os
 import sys
 from pathlib import Path

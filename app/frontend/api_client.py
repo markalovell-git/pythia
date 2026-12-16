@@ -4,8 +4,8 @@ from app.common.config import BACKEND_HOST, BACKEND_PORT
 
 BASE_URL = f"http://{BACKEND_HOST}:{BACKEND_PORT}/api"
 HEALTH_URL = f"http://{BACKEND_HOST}:{BACKEND_PORT}/health"  # root, not under /api
-_TIMEOUT        = 10.0
-_HEALTH_TIMEOUT = 1.0   # shorter fast-fail timeout for the health check
+_TIMEOUT = 10.0
+_HEALTH_TIMEOUT = 1.0  # shorter fast-fail timeout for the health check
 _IMPORT_TIMEOUT = 60.0  # a diary import writes every entry in one transaction
 
 
@@ -40,6 +40,7 @@ def _delete(path: str) -> dict:
 
 # ── Health ────────────────────────────────────────────────────────────────────
 
+
 def health_check() -> bool:
     try:
         httpx.get(HEALTH_URL, timeout=_HEALTH_TIMEOUT).raise_for_status()
@@ -49,6 +50,7 @@ def health_check() -> bool:
 
 
 # ── Users ─────────────────────────────────────────────────────────────────────
+
 
 def list_users() -> list:
     return _get("/list_users") or []
@@ -72,33 +74,34 @@ def delete_user(user_id: str) -> dict:
 
 # ── Settings ──────────────────────────────────────────────────────────────────
 
+
 def get_user_settings(user_id: str) -> dict | None:
     return _get(f"/get_user_settings/{user_id}")
 
 
 def update_user_settings(
     user_id: str,
-    zodiac_system:   str | None = None,
-    house_system:    str | None = None,
-    ai_provider:     str | None = None,
-    anthropic_key:   str | None = None,
-    openai_key:      str | None = None,
+    zodiac_system: str | None = None,
+    house_system: str | None = None,
+    ai_provider: str | None = None,
+    anthropic_key: str | None = None,
+    openai_key: str | None = None,
     anthropic_model: str | None = None,
-    openai_model:    str | None = None,
-    ollama_url:      str | None = None,
-    ollama_model:    str | None = None,
+    openai_model: str | None = None,
+    ollama_url: str | None = None,
+    ollama_model: str | None = None,
 ) -> dict:
     payload: dict = {}
     for key, val in [
-        ("zodiac_system",   zodiac_system),
-        ("house_system",    house_system),
-        ("ai_provider",     ai_provider),
-        ("anthropic_key",   anthropic_key),
-        ("openai_key",      openai_key),
+        ("zodiac_system", zodiac_system),
+        ("house_system", house_system),
+        ("ai_provider", ai_provider),
+        ("anthropic_key", anthropic_key),
+        ("openai_key", openai_key),
         ("anthropic_model", anthropic_model),
-        ("openai_model",    openai_model),
-        ("ollama_url",      ollama_url),
-        ("ollama_model",    ollama_model),
+        ("openai_model", openai_model),
+        ("ollama_url", ollama_url),
+        ("ollama_model", ollama_model),
     ]:
         if val is not None:
             payload[key] = val
@@ -106,6 +109,7 @@ def update_user_settings(
 
 
 # ── Charts ────────────────────────────────────────────────────────────────────
+
 
 def calculate_natal_chart(user_id: str) -> dict:
     return _post(f"/calculate_natal_chart/{user_id}")
@@ -142,6 +146,7 @@ def get_transit_positions(user_id: str, date: str | None = None) -> dict:
 
 # ── Consult cache ─────────────────────────────────────────────────────────────
 
+
 def get_consult_cache(user_id: str, horizon: str) -> dict | None:
     return _get(f"/consult_cache/{user_id}/{horizon}")
 
@@ -151,6 +156,7 @@ def set_consult_cache(user_id: str, horizon: str, content: str) -> dict:
 
 
 # ── Chat history ──────────────────────────────────────────────────────────────
+
 
 def get_chat_history(user_id: str) -> list:
     return _get(f"/chat_history/{user_id}") or []
@@ -166,11 +172,13 @@ def clear_chat_history(user_id: str) -> dict:
 
 # ── Geocode ───────────────────────────────────────────────────────────────────
 
+
 def geocode(query: str) -> dict | None:
     return _get("/geocode", q=query)
 
 
 # ── Diary ─────────────────────────────────────────────────────────────────────
+
 
 def get_diary_entries(user_id: str, date: str | None = None) -> list:
     params = {"date": date} if date else {}
@@ -207,6 +215,7 @@ def import_diary(user_id: str, xml_text: str) -> dict:
 
 
 # ── Locations ─────────────────────────────────────────────────────────────────
+
 
 def get_locations(q: str = "") -> list:
     return _get("/locations", q=q) or []

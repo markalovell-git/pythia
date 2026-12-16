@@ -4,6 +4,7 @@ The canonical fallback lives in ``app.__version__``. When running from a git
 checkout we prefer ``git describe --tags`` so the displayed version reflects the
 exact release/dev state (e.g. ``v0.2.0`` or ``v0.2.0-3-gabc123``).
 """
+
 import subprocess
 from pathlib import Path
 

@@ -18,11 +18,14 @@ log = get_logger(__name__)
 
 try:
     from timezonefinder import TimezoneFinder
+
     _tf = TimezoneFinder()
+
     def _tz_from_coords(lat: float, lon: float) -> str | None:
         return _tf.timezone_at(lat=lat, lng=lon)
 except ImportError:
     _tf = None
+
     def _tz_from_coords(lat: float, lon: float) -> str | None:
         return None
 

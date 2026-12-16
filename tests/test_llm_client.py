@@ -50,21 +50,25 @@ def test_ellipsis_counts_as_sentence_end():
 # ── Moon phase boundaries ──────────────────────────────────────────────────────
 
 
-@pytest.mark.parametrize("angle, phase", [
-    (0.0, "new moon"),
-    (44.99, "new moon"),
-    (45.0, "waxing crescent"),       # each boundary starts the next phase
-    (90.0, "first quarter"),
-    (180.0, "full moon"),
-    (314.99, "last quarter"),
-    (315.0, "waning crescent"),
-    (359.99, "waning crescent"),
-])
+@pytest.mark.parametrize(
+    "angle, phase",
+    [
+        (0.0, "new moon"),
+        (44.99, "new moon"),
+        (45.0, "waxing crescent"),  # each boundary starts the next phase
+        (90.0, "first quarter"),
+        (180.0, "full moon"),
+        (314.99, "last quarter"),
+        (315.0, "waning crescent"),
+        (359.99, "waning crescent"),
+    ],
+)
 def test_moon_phase_boundaries(angle, phase):
     assert _moon_phase(100.0, (100.0 + angle) % 360) == phase
 
 
 # ── <think> stripping ──────────────────────────────────────────────────────────
+
 
 def test_strip_think_drops_block_and_the_newlines_after_it():
     assert "".join(_strip_think(["<think>reasoning</think>\n\nHello."])) == "Hello."
@@ -77,18 +81,23 @@ def test_strip_think_handles_tags_split_across_chunks():
 
 # ── Consult payload: which transits go to the model ────────────────────────────
 
+
 def _transit(planet, category, score):
     pos = PlanetPosition(longitude=10.0, sign="Aries", degree=10.0)
-    return Transit(planet, "Sun", "conjunction", 1.0, pos, pos,
-                   peak_score=score, category=category)
+    return Transit(planet, "Sun", "conjunction", 1.0, pos, pos, peak_score=score, category=category)
 
 
 def test_payload_includes_major_notable_minor_but_not_background():
     user = UserDetail("u1", "jdoe", "J", "1990-01-01T12:00:00", "UTC", "X", 0.0, 0.0)
     natal = ChartData("u1", "tropical", {}, "2026-01-01", house_cusps=[i * 30.0 for i in range(12)])
-    transits = TransitData("2026-01-01", [
-        _transit("Saturn", "major", 0.9), _transit("Jupiter", "notable", 0.6),
-        _transit("Mars", "minor", 0.3), _transit("Venus", "background", 0.1),
-    ])
+    transits = TransitData(
+        "2026-01-01",
+        [
+            _transit("Saturn", "major", 0.9),
+            _transit("Jupiter", "notable", 0.6),
+            _transit("Mars", "minor", 0.3),
+            _transit("Venus", "background", 0.1),
+        ],
+    )
     payload = json.loads(build_consult_payload(user, natal, transits, [], "today"))
     assert [t["transit_planet"] for t in payload["transits"]] == ["Saturn", "Jupiter", "Mars"]

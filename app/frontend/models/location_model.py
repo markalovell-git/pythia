@@ -22,10 +22,12 @@ def create_location(
     longitude: float | None = None,
     timezone: str | None = None,
 ) -> Location:
-    raw = api_client.create_location({
-        "name": name,
-        "latitude": latitude,
-        "longitude": longitude,
-        "timezone": timezone,
-    })
+    raw = api_client.create_location(
+        {
+            "name": name,
+            "latitude": latitude,
+            "longitude": longitude,
+            "timezone": timezone,
+        }
+    )
     return Location(**raw)

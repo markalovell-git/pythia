@@ -58,8 +58,7 @@ def _maybe_update():
     resp = QMessageBox.question(
         None,
         "Update available",
-        f"A new version of Pythia is available.\n\n"
-        f"{current}  →  {latest}\n\nUpdate now?",
+        f"A new version of Pythia is available.\n\n{current}  →  {latest}\n\nUpdate now?",
         QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
         QMessageBox.StandardButton.Yes,
     )
@@ -82,9 +81,9 @@ def _maybe_update():
     log.debug("Update result: %s", msg)
     if not ok:
         QMessageBox.warning(
-            None, "Update failed",
-            "The update could not be completed. Starting the current version.\n\n"
-            f"{msg}",
+            None,
+            "Update failed",
+            f"The update could not be completed. Starting the current version.\n\n{msg}",
         )
         return
     _relaunch()
@@ -241,10 +240,13 @@ def main():
         from PyQt6.QtWidgets import QDialog
 
         from app.frontend.widgets.account_wizard import AccountWizard
+
         log.debug("open_wizard: starting")
         wizard = AccountWizard(welcome)
         result = wizard.exec()
-        log.debug("open_wizard: exec returned %s, created_user_id=%s", result, wizard.created_user_id)
+        log.debug(
+            "open_wizard: exec returned %s, created_user_id=%s", result, wizard.created_user_id
+        )
         if result == QDialog.DialogCode.Accepted and wizard.created_user_id:
             sign_in(wizard.created_user_id)
         elif welcome:

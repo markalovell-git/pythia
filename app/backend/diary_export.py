@@ -3,6 +3,7 @@
 Output keeps that format's shape (no root element or XML declaration, undeclared
 ``vt:`` prefix), so parse_diary_xml can load it back.
 """
+
 import re
 from xml.sax.saxutils import escape
 

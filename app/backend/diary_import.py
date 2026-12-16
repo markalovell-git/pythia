@@ -4,6 +4,7 @@ The file is not well-formed XML: it has no root element, an undeclared ``vt:``
 prefix and bare ``&`` characters, so it is repaired in memory before parsing.
 Its dates were typed by hand and come in many shapes.
 """
+
 import re
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass
@@ -18,8 +19,14 @@ _TIME_24H_RE = re.compile(r"^(\d{1,2}):(\d{2})$")
 _TIME_12H_RE = re.compile(r"^(\d{1,2}):(\d{2})\s*([ap])m$", re.IGNORECASE)
 
 _FULL_DATE_FORMATS = (
-    "%d %b %Y", "%d %B %Y", "%d %b, %Y", "%d %B, %Y",
-    "%b %d %Y", "%b %d, %Y", "%B %d %Y", "%B %d, %Y",
+    "%d %b %Y",
+    "%d %B %Y",
+    "%d %b, %Y",
+    "%d %B, %Y",
+    "%b %d %Y",
+    "%b %d, %Y",
+    "%B %d %Y",
+    "%B %d, %Y",
 )
 _MONTH_ONLY_FORMATS = ("%b %Y", "%B %Y")
 
@@ -104,17 +111,19 @@ def parse_diary_xml(text: str) -> list[ParsedEntry]:
         entry_date, month_only = parsed
 
         segment = event.find(_NS + "segment_start")
-        entries.append(ParsedEntry(
-            entry_date=entry_date,
-            month_only=month_only,
-            entry_time=_parse_time(event.findtext(_NS + "time")),
-            content=_text(event, "description") or "",
-            title=_text(event, "title"),
-            visual_cues=_text(event, "visuals"),
-            categories=_text(event, "category") or "|unsorted|",
-            location=_text(event, "location"),
-            destination=_text(event, "destination"),
-            segment_start=segment is not None,
-            segment_color=_text(segment, "color") if segment is not None else None,
-        ))
+        entries.append(
+            ParsedEntry(
+                entry_date=entry_date,
+                month_only=month_only,
+                entry_time=_parse_time(event.findtext(_NS + "time")),
+                content=_text(event, "description") or "",
+                title=_text(event, "title"),
+                visual_cues=_text(event, "visuals"),
+                categories=_text(event, "category") or "|unsorted|",
+                location=_text(event, "location"),
+                destination=_text(event, "destination"),
+                segment_start=segment is not None,
+                segment_color=_text(segment, "color") if segment is not None else None,
+            )
+        )
     return entries

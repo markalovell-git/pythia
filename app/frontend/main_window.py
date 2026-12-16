@@ -59,11 +59,11 @@ class MainWindow(QMainWindow):
 
         self._nav_buttons: list[QPushButton] = []
         nav_items = [
-            ("Chart",    self._show_chart),
+            ("Chart", self._show_chart),
             ("Transits", self._show_transits),
-            ("Diary",    self._show_diary),
+            ("Diary", self._show_diary),
             ("Timeline", self._show_timeline),
-            ("Consult",  self._show_consult),
+            ("Consult", self._show_consult),
             ("Settings", self._show_settings),
         ]
         for label, slot in nav_items:
@@ -81,9 +81,7 @@ class MainWindow(QMainWindow):
 
         sb_layout.addStretch()
         about_btn = QPushButton("About")
-        about_btn.setStyleSheet(
-            "color: #888; background: transparent; border: none; padding: 8px;"
-        )
+        about_btn.setStyleSheet("color: #888; background: transparent; border: none; padding: 8px;")
         about_btn.clicked.connect(self._show_about)
         sb_layout.addWidget(about_btn)
 
@@ -131,15 +129,27 @@ class MainWindow(QMainWindow):
             btn.setChecked(i == index)
         self.stack.setCurrentIndex(index)
 
-    def _show_chart(self):    self._select_nav(0)
-    def _show_transits(self): self._select_nav(1)
-    def _show_diary(self):    self._select_nav(2)
-    def _show_timeline(self): self._select_nav(3)
-    def _show_consult(self):  self._select_nav(4)
-    def _show_settings(self): self._select_nav(5)
+    def _show_chart(self):
+        self._select_nav(0)
+
+    def _show_transits(self):
+        self._select_nav(1)
+
+    def _show_diary(self):
+        self._select_nav(2)
+
+    def _show_timeline(self):
+        self._select_nav(3)
+
+    def _show_consult(self):
+        self._select_nav(4)
+
+    def _show_settings(self):
+        self._select_nav(5)
 
     def _show_about(self):
         from app.frontend.widgets.about_dialog import AboutDialog
+
         AboutDialog(self).exec()
 
     def _restore_geometry(self):

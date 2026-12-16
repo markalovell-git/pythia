@@ -43,14 +43,18 @@ def test_submit_user_data_default_house_system_is_placidus(client):
 
 
 def test_submit_user_data_with_whole_sign(client):
-    response = client.post("/api/submit_user_data", json={**VALID_PAYLOAD, "house_system": "whole_sign"})
+    response = client.post(
+        "/api/submit_user_data", json={**VALID_PAYLOAD, "house_system": "whole_sign"}
+    )
     user_id = response.json()["user_id"]
     settings = client.get(f"/api/get_user_settings/{user_id}").json()
     assert settings["house_system"] == "whole_sign"
 
 
 def test_submit_user_data_invalid_house_system(client):
-    response = client.post("/api/submit_user_data", json={**VALID_PAYLOAD, "house_system": "regiomontanus"})
+    response = client.post(
+        "/api/submit_user_data", json={**VALID_PAYLOAD, "house_system": "regiomontanus"}
+    )
     assert response.status_code == 422
 
 
@@ -61,7 +65,9 @@ def test_submit_user_data_duplicate_username(client):
 
 
 def test_submit_user_data_invalid_timezone(client):
-    response = client.post("/api/submit_user_data", json={**VALID_PAYLOAD, "birth_timezone": "string"})
+    response = client.post(
+        "/api/submit_user_data", json={**VALID_PAYLOAD, "birth_timezone": "string"}
+    )
     assert response.status_code == 422
 
 
@@ -87,8 +93,13 @@ def test_submit_user_data_invalid_negative_lon(client):
 
 def test_submit_user_data_boundary_lat_lon(client):
     for lat, lon in [(90.0, 180.0), (-90.0, -180.0), (0.0, 0.0)]:
-        payload = {**VALID_PAYLOAD, "username": f"user_{lat}_{lon}", "birth_lat": lat,
-                   "birth_lon": lon, "house_system": "whole_sign"}  # Placidus stops at 66.5°
+        payload = {
+            **VALID_PAYLOAD,
+            "username": f"user_{lat}_{lon}",
+            "birth_lat": lat,
+            "birth_lon": lon,
+            "house_system": "whole_sign",
+        }  # Placidus stops at 66.5°
         response = client.post("/api/submit_user_data", json=payload)
         assert response.status_code == 200, f"Expected valid for lat={lat}, lon={lon}"
 
@@ -152,7 +163,9 @@ def test_update_user_data_not_found(client):
 def test_update_user_data_invalid_timezone(client):
     submit = client.post("/api/submit_user_data", json=VALID_PAYLOAD)
     user_id = submit.json()["user_id"]
-    response = client.put(f"/api/update_user_data/{user_id}", json={**UPDATED_PAYLOAD, "birth_timezone": "bad/zone"})
+    response = client.put(
+        f"/api/update_user_data/{user_id}", json={**UPDATED_PAYLOAD, "birth_timezone": "bad/zone"}
+    )
     assert response.status_code == 422
 
 
@@ -184,7 +197,9 @@ def test_list_users_empty(client):
 
 def test_list_users_returns_all(client):
     client.post("/api/submit_user_data", json=VALID_PAYLOAD)
-    client.post("/api/submit_user_data", json={**VALID_PAYLOAD, "username": "jsmith", "name": "Jane Smith"})
+    client.post(
+        "/api/submit_user_data", json={**VALID_PAYLOAD, "username": "jsmith", "name": "Jane Smith"}
+    )
 
     response = client.get("/api/list_users")
     assert response.status_code == 200
@@ -245,24 +260,38 @@ def test_delete_user_removes_diary_chat_and_consult_cache(client, created_user):
     from app.common.database import ChatMessage, ConsultCache, DiaryEntry
     from tests.conftest import TestingSessionLocal
 
-    assert client.post(f"/api/create_diary_entry/{created_user}",
-                       json={"entry_date": "2026-01-01", "content": "private"}).status_code == 200
-    assert client.post(f"/api/chat_history/{created_user}",
-                       json={"role": "user", "content": "hi"}).status_code == 200
-    assert client.put(f"/api/consult_cache/{created_user}/today",
-                      json={"content": "c"}).status_code == 200
+    assert (
+        client.post(
+            f"/api/create_diary_entry/{created_user}",
+            json={"entry_date": "2026-01-01", "content": "private"},
+        ).status_code
+        == 200
+    )
+    assert (
+        client.post(
+            f"/api/chat_history/{created_user}", json={"role": "user", "content": "hi"}
+        ).status_code
+        == 200
+    )
+    assert (
+        client.put(f"/api/consult_cache/{created_user}/today", json={"content": "c"}).status_code
+        == 200
+    )
 
     assert client.delete(f"/api/delete_user/{created_user}").status_code == 200
 
     db = TestingSessionLocal()
     try:
         for model in (DiaryEntry, ChatMessage, ConsultCache):
-            assert db.query(model).filter(model.user_id == created_user).count() == 0, model.__name__
+            assert db.query(model).filter(model.user_id == created_user).count() == 0, (
+                model.__name__
+            )
     finally:
         db.close()
 
 
 # ── Rules the account wizard enforces, enforced by the backend too ──────────────
+
 
 @pytest.mark.parametrize("field", ["name", "username"])
 @pytest.mark.parametrize("value", ["", "   "])
@@ -272,8 +301,9 @@ def test_submit_user_data_rejects_blank_names(client, field, value):
 
 
 def test_update_user_data_rejects_blank_name(client, created_user):
-    response = client.put(f"/api/update_user_data/{created_user}",
-                          json={**UPDATED_PAYLOAD, "name": " "})
+    response = client.put(
+        f"/api/update_user_data/{created_user}", json={**UPDATED_PAYLOAD, "name": " "}
+    )
     assert response.status_code == 422
 
 
@@ -293,7 +323,10 @@ def test_submit_user_data_whole_sign_allowed_at_polar_latitude(client):
 
 def test_update_user_data_rejects_polar_latitude_for_placidus_user(client, created_user):
     # created_user has the default house system, Placidus
-    response = client.put(f"/api/update_user_data/{created_user}",
-                          json={**UPDATED_PAYLOAD, "birth_lat": 70.0})
+    response = client.put(
+        f"/api/update_user_data/{created_user}", json={**UPDATED_PAYLOAD, "birth_lat": 70.0}
+    )
     assert response.status_code == 422
-    assert client.get(f"/api/get_user_data/{created_user}").json()["user_data"]["birth_lat"] == 41.8781
+    assert (
+        client.get(f"/api/get_user_data/{created_user}").json()["user_data"]["birth_lat"] == 41.8781
+    )

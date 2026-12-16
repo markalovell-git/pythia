@@ -48,7 +48,9 @@ class UserInputBase(BaseModel):
         try:
             ZoneInfo(v)
         except ZoneInfoNotFoundError as e:
-            raise ValueError(f"Unknown timezone: {v!r}. Use an IANA timezone name e.g. 'America/Chicago'.") from e
+            raise ValueError(
+                f"Unknown timezone: {v!r}. Use an IANA timezone name e.g. 'America/Chicago'."
+            ) from e
         return v
 
     @field_validator("birth_lat")
@@ -101,21 +103,25 @@ async def submit_user_data(user_input: UserInput, db: Session = Depends(get_db))
     if db.query(UserData).filter(UserData.username == user_input.username).first():
         raise HTTPException(status_code=409, detail="Username already exists")
     user_id = str(uuid.uuid4())
-    db.add(UserData(
-        user_id=user_id,
-        username=user_input.username,
-        name=user_input.name,
-        birth_datetime=user_input.birth_datetime,
-        birth_timezone=user_input.birth_timezone,
-        birth_location=user_input.birth_location,
-        birth_lat=user_input.birth_lat,
-        birth_lon=user_input.birth_lon,
-    ))
-    db.add(UserSettings(
-        user_id=user_id,
-        zodiac_system=DEFAULT_ZODIAC_SYSTEM,
-        house_system=user_input.house_system,
-    ))
+    db.add(
+        UserData(
+            user_id=user_id,
+            username=user_input.username,
+            name=user_input.name,
+            birth_datetime=user_input.birth_datetime,
+            birth_timezone=user_input.birth_timezone,
+            birth_location=user_input.birth_location,
+            birth_lat=user_input.birth_lat,
+            birth_lon=user_input.birth_lon,
+        )
+    )
+    db.add(
+        UserSettings(
+            user_id=user_id,
+            zodiac_system=DEFAULT_ZODIAC_SYSTEM,
+            house_system=user_input.house_system,
+        )
+    )
     db.commit()
     return {
         "message": "User data submitted successfully",
@@ -170,10 +176,7 @@ async def get_user_data(
 @user_data_router.get("/list_users")
 async def list_users(db: Session = Depends(get_db)):
     records = db.query(UserData).all()
-    return [
-        {"user_id": r.user_id, "username": r.username, "name": r.name}
-        for r in records
-    ]
+    return [{"user_id": r.user_id, "username": r.username, "name": r.name} for r in records]
 
 
 @user_data_router.delete("/delete_user/{user_id}")

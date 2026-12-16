@@ -16,6 +16,7 @@ The file fallbacks only guard against casual DB copying — the key files sit
 on the same disk — but they keep the app working on systems without a Secret
 Service daemon.
 """
+
 import logging
 import os
 from pathlib import Path
@@ -66,6 +67,7 @@ def set_api_key(user_id: str, provider: str, key: str) -> str | None:
     if keyring_enabled:
         try:
             import keyring
+
             keyring.set_password(_SERVICE, _keyring_name(user_id, provider), key)
             return None
         except Exception as e:
@@ -78,6 +80,7 @@ def get_api_key(user_id: str, provider: str, db_value: str | None) -> str | None
     if keyring_enabled:
         try:
             import keyring
+
             value = keyring.get_password(_SERVICE, _keyring_name(user_id, provider))
             if value:
                 return value
@@ -85,7 +88,7 @@ def get_api_key(user_id: str, provider: str, db_value: str | None) -> str | None
             pass
     if db_value and db_value.startswith(_ENC_PREFIX):
         try:
-            return _fernet().decrypt(db_value[len(_ENC_PREFIX):].encode()).decode()
+            return _fernet().decrypt(db_value[len(_ENC_PREFIX) :].encode()).decode()
         except Exception as e:
             _log.error("Could not decrypt stored %s key for %s: %s", provider, user_id, e)
             return None
@@ -98,12 +101,15 @@ def delete_api_key(user_id: str, provider: str) -> None:
         return
     try:
         import keyring
+
         keyring.delete_password(_SERVICE, _keyring_name(user_id, provider))
     except Exception:
         pass
 
 
-def migrate_plaintext_value(user_id: str, provider: str, db_value: str | None) -> tuple[bool, str | None]:
+def migrate_plaintext_value(
+    user_id: str, provider: str, db_value: str | None
+) -> tuple[bool, str | None]:
     """If db_value is legacy plaintext, move it to protected storage.
 
     Returns (changed, new_db_value).
@@ -114,6 +120,7 @@ def migrate_plaintext_value(user_id: str, provider: str, db_value: str | None) -
 
 
 # ── Database (SQLCipher) key ───────────────────────────────────────────────────
+
 
 def _db_keyfile_path() -> Path:
     return paths.data_dir() / ".dbkey"
@@ -168,6 +175,7 @@ def get_db_key() -> str:
     if keyring_enabled:
         try:
             import keyring
+
             key = keyring.get_password(_SERVICE, _DB_KEY_NAME)
             if key:
                 return key

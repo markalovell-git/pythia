@@ -10,9 +10,11 @@ from app.backend.user_settings_router import user_settings_router
 
 app = FastAPI()
 
+
 @app.get("/health")
 def health():
     return {"status": "ok"}
+
 
 app.include_router(user_data_router, prefix="/api")
 app.include_router(user_settings_router, prefix="/api")

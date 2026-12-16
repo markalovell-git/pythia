@@ -25,8 +25,18 @@ PLANETS = [
 ]
 
 SIGNS = [
-    "Aries", "Taurus", "Gemini", "Cancer", "Leo", "Virgo",
-    "Libra", "Scorpio", "Sagittarius", "Capricorn", "Aquarius", "Pisces",
+    "Aries",
+    "Taurus",
+    "Gemini",
+    "Cancer",
+    "Leo",
+    "Virgo",
+    "Libra",
+    "Scorpio",
+    "Sagittarius",
+    "Capricorn",
+    "Aquarius",
+    "Pisces",
 ]
 
 ASPECTS = [
@@ -41,19 +51,19 @@ ASPECTS = [
 # little inside that, because positions are also sampled a day ahead (for
 # speed/retrograde) and window scans step a day past their bounds.
 EPHEMERIS_START = datetime(1900, 1, 1, tzinfo=timezone.utc)  # inclusive
-EPHEMERIS_END   = datetime(2053, 10, 1, tzinfo=timezone.utc)  # exclusive
+EPHEMERIS_END = datetime(2053, 10, 1, tzinfo=timezone.utc)  # exclusive
 
 # Lahiri ayanamsa at J2000.0 and its annual rate (degrees)
 _LAHIRI_J2000 = 23.853105
-_LAHIRI_RATE  = 0.013969
+_LAHIRI_RATE = 0.013969
 
 # Standard astronomical constants
-_J2000             = 2451545.0       # Julian date of J2000.0 epoch
-_DAYS_PER_CENTURY  = 36525.0         # days in a Julian century
-_OBLIQUITY_J2000   = 23.439291111    # mean ecliptic obliquity at J2000.0 (degrees)
-_OBLIQUITY_RATE    = 0.013004167     # obliquity decrease per Julian century (degrees)
-_NN_LON_J2000      = 125.04452       # mean North Node ecliptic longitude at J2000.0 (degrees)
-_NN_RATE           = 1934.136261     # mean North Node retrograde rate per Julian century (degrees)
+_J2000 = 2451545.0  # Julian date of J2000.0 epoch
+_DAYS_PER_CENTURY = 36525.0  # days in a Julian century
+_OBLIQUITY_J2000 = 23.439291111  # mean ecliptic obliquity at J2000.0 (degrees)
+_OBLIQUITY_RATE = 0.013004167  # obliquity decrease per Julian century (degrees)
+_NN_LON_J2000 = 125.04452  # mean North Node ecliptic longitude at J2000.0 (degrees)
+_NN_RATE = 1934.136261  # mean North Node retrograde rate per Julian century (degrees)
 
 
 @lru_cache(maxsize=1)
@@ -74,33 +84,37 @@ def compute_angles_and_cusps(
     house_system: "placidus" or "whole_sign". Placidus raises ValueError at polar
     latitudes (roughly |lat| > 66°) where it is mathematically undefined.
     """
-    gast  = t.gast
-    lst   = (gast + birth_lon / 15.0) % 24
-    ramc  = (lst * 15.0) % 360
-    T     = (t.tt - _J2000) / _DAYS_PER_CENTURY
+    gast = t.gast
+    lst = (gast + birth_lon / 15.0) % 24
+    ramc = (lst * 15.0) % 360
+    T = (t.tt - _J2000) / _DAYS_PER_CENTURY
     obliquity = _OBLIQUITY_J2000 - _OBLIQUITY_RATE * T
-    eps    = math.radians(obliquity)
-    phi    = math.radians(birth_lat)
+    eps = math.radians(obliquity)
+    phi = math.radians(birth_lat)
     ramc_r = math.radians(ramc)
 
-    mc_trop  = math.degrees(math.atan2(math.sin(ramc_r), math.cos(ramc_r) * math.cos(eps))) % 360
+    mc_trop = math.degrees(math.atan2(math.sin(ramc_r), math.cos(ramc_r) * math.cos(eps))) % 360
     # The atan2 form below returns the descending node (180° off the true ASC).
     # The standard Meeus formula needs a 180° adjustment to land on the ascending node.
-    asc_trop = (math.degrees(math.atan2(
-        -math.cos(ramc_r),
-        math.sin(ramc_r) * math.cos(eps) + math.tan(phi) * math.sin(eps)
-    )) + 180) % 360
+    asc_trop = (
+        math.degrees(
+            math.atan2(
+                -math.cos(ramc_r), math.sin(ramc_r) * math.cos(eps) + math.tan(phi) * math.sin(eps)
+            )
+        )
+        + 180
+    ) % 360
 
     if zodiac_system == "sidereal":
         ayanamsa = _lahiri_ayanamsa(t.tt)
         asc = (asc_trop - ayanamsa) % 360
-        mc  = (mc_trop  - ayanamsa) % 360
+        mc = (mc_trop - ayanamsa) % 360
     else:
         ayanamsa = 0.0
         asc, mc = asc_trop, mc_trop
 
     dsc = (asc + 180.0) % 360
-    ic  = (mc  + 180.0) % 360
+    ic = (mc + 180.0) % 360
 
     if house_system == "placidus":
         cusps = compute_placidus_cusps(ramc, birth_lat, obliquity, asc_trop, mc_trop, ayanamsa)
@@ -112,8 +126,8 @@ def compute_angles_and_cusps(
         sign, degree = _longitude_to_sign(lon)
         angles[name] = {
             "longitude": round(lon, 4),
-            "sign":      sign,
-            "degree":    round(degree, 4),
+            "sign": sign,
+            "degree": round(degree, 4),
             "retrograde": False,
         }
     return angles, cusps
@@ -125,8 +139,12 @@ def _whole_sign_cusps(asc: float) -> list[float]:
 
 
 def compute_placidus_cusps(
-    ramc_deg: float, lat_deg: float, obliquity_deg: float,
-    asc_trop: float, mc_trop: float, ayanamsa: float = 0.0,
+    ramc_deg: float,
+    lat_deg: float,
+    obliquity_deg: float,
+    asc_trop: float,
+    mc_trop: float,
+    ayanamsa: float = 0.0,
 ) -> list[float]:
     """Compute Placidus house cusps via fixed-point iteration.
 
@@ -140,10 +158,10 @@ def compute_placidus_cusps(
     # House 11: F=1/3, n=1; House 12: F=2/3, n=2 (diurnal, west of MC)
     # House 2:  F=2/3, n=4; House 3:  F=1/3, n=5 (nocturnal, east of IC)
     PARAMS = {
-        11: (1/3, 1, True),
-        12: (2/3, 2, True),
-        2:  (2/3, 4, False),
-        3:  (1/3, 5, False),
+        11: (1 / 3, 1, True),
+        12: (2 / 3, 2, True),
+        2: (2 / 3, 4, False),
+        3: (1 / 3, 5, False),
     }
 
     computed = {}
@@ -152,28 +170,34 @@ def compute_placidus_cusps(
 
     # Compose 12 cusps. House 1 = ASC, 4 = IC, 7 = DSC, 10 = MC.
     # Opposite cusps mirror by 180°.
-    ic_trop  = (mc_trop  + 180.0) % 360
+    ic_trop = (mc_trop + 180.0) % 360
     dsc_trop = (asc_trop + 180.0) % 360
     raw_cusps = [
-        asc_trop,                        # 1
-        computed[2],                     # 2
-        computed[3],                     # 3
-        ic_trop,                         # 4
-        (computed[11] + 180.0) % 360,    # 5 (opposite of 11)
-        (computed[12] + 180.0) % 360,    # 6 (opposite of 12)
-        dsc_trop,                        # 7
-        (computed[2] + 180.0) % 360,     # 8
-        (computed[3] + 180.0) % 360,     # 9
-        mc_trop,                         # 10
-        computed[11],                    # 11
-        computed[12],                    # 12
+        asc_trop,  # 1
+        computed[2],  # 2
+        computed[3],  # 3
+        ic_trop,  # 4
+        (computed[11] + 180.0) % 360,  # 5 (opposite of 11)
+        (computed[12] + 180.0) % 360,  # 6 (opposite of 12)
+        dsc_trop,  # 7
+        (computed[2] + 180.0) % 360,  # 8
+        (computed[3] + 180.0) % 360,  # 9
+        mc_trop,  # 10
+        computed[11],  # 11
+        computed[12],  # 12
     ]
     return [(c - ayanamsa) % 360 for c in raw_cusps]
 
 
 def _placidus_one_cusp(
-    F: float, n: int, diurnal: bool, ramc_deg: float, phi: float, eps: float,
-    max_iter: int = 30, tol_deg: float = 1e-8,
+    F: float,
+    n: int,
+    diurnal: bool,
+    ramc_deg: float,
+    phi: float,
+    eps: float,
+    max_iter: int = 30,
+    tol_deg: float = 1e-8,
 ) -> float:
     """Fixed-point iteration for one Placidus intermediate cusp.
 
@@ -306,7 +330,11 @@ def compute_natal_chart(
         tz = ZoneInfo(birth_timezone)
     except ZoneInfoNotFoundError as e:
         raise ValueError(f"Unknown timezone in stored data: {birth_timezone!r}") from e
-    dt_local = birth_datetime.replace(tzinfo=tz) if birth_datetime.tzinfo is None else birth_datetime.astimezone(tz)
+    dt_local = (
+        birth_datetime.replace(tzinfo=tz)
+        if birth_datetime.tzinfo is None
+        else birth_datetime.astimezone(tz)
+    )
     dt_utc = dt_local.astimezone(timezone.utc)
 
     _, ts = _load_ephemeris()
@@ -324,20 +352,22 @@ def compute_sky_aspects(zodiac_system: str, dt: datetime | None = None) -> list:
     planets = list(current_positions.items())
     aspects = []
     for i, (name1, data1) in enumerate(planets):
-        for name2, data2 in planets[i + 1:]:
+        for name2, data2 in planets[i + 1 :]:
             if {name1, name2} == {"North Node", "South Node"}:
                 continue
             diff = _angular_difference(data1["longitude"], data2["longitude"])
             for aspect_name, angle, orb in ASPECTS:
                 if abs(diff - angle) <= orb:
-                    aspects.append({
-                        "planet1": name1,
-                        "planet2": name2,
-                        "aspect": aspect_name,
-                        "orb": round(abs(diff - angle), 2),
-                        "position1": data1,
-                        "position2": data2,
-                    })
+                    aspects.append(
+                        {
+                            "planet1": name1,
+                            "planet2": name2,
+                            "aspect": aspect_name,
+                            "orb": round(abs(diff - angle), 2),
+                            "position1": data1,
+                            "position2": data2,
+                        }
+                    )
                     break
     return sorted(aspects, key=lambda x: x["orb"])
 
@@ -360,19 +390,23 @@ def compute_transits(natal_positions: dict, zodiac_system: str, dt: datetime | N
                     orb_change = float(orb_tomorrow - current_orb)  # negative = applying
                     is_applying = orb_change < 0
                     days_to_exact = (
-                        round(-float(current_orb) / orb_change, 1) if abs(orb_change) > 1e-6 else None
+                        round(-float(current_orb) / orb_change, 1)
+                        if abs(orb_change) > 1e-6
+                        else None
                     )
-                    transits.append({
-                        "transit_planet": transit_planet,
-                        "natal_planet": natal_planet,
-                        "aspect": aspect_name,
-                        "orb": round(current_orb, 2),
-                        "transit_position": transit_data,
-                        "natal_position": natal_data,
-                        "speed": speed,
-                        "is_applying": is_applying,
-                        "days_to_exact": days_to_exact,
-                    })
+                    transits.append(
+                        {
+                            "transit_planet": transit_planet,
+                            "natal_planet": natal_planet,
+                            "aspect": aspect_name,
+                            "orb": round(current_orb, 2),
+                            "transit_position": transit_data,
+                            "natal_position": natal_data,
+                            "speed": speed,
+                            "is_applying": is_applying,
+                            "days_to_exact": days_to_exact,
+                        }
+                    )
 
     return sorted(transits, key=lambda x: x["orb"])
 
@@ -387,12 +421,14 @@ def _group_indices_to_windows(indices: list[int], dates: list) -> list[dict]:
     start = prev = indices[0]
     for idx in indices[1:]:
         if idx - prev > 1:
-            windows.append({"start": dates[start].date().isoformat(),
-                            "end":   dates[prev].date().isoformat()})
+            windows.append(
+                {"start": dates[start].date().isoformat(), "end": dates[prev].date().isoformat()}
+            )
             start = idx
         prev = idx
-    windows.append({"start": dates[start].date().isoformat(),
-                    "end":   dates[prev].date().isoformat()})
+    windows.append(
+        {"start": dates[start].date().isoformat(), "end": dates[prev].date().isoformat()}
+    )
     return windows
 
 
@@ -412,8 +448,12 @@ def _build_transit_windows(
                         active.setdefault((tp_name, np_name, aspect_name), []).append(i)
                         break
     return [
-        {"transit_planet": tp, "natal_planet": np, "aspect": asp,
-         "windows": _group_indices_to_windows(idxs, dates)}
+        {
+            "transit_planet": tp,
+            "natal_planet": np,
+            "aspect": asp,
+            "windows": _group_indices_to_windows(idxs, dates),
+        }
         for (tp, np, asp), idxs in active.items()
     ]
 
@@ -425,11 +465,11 @@ def _scan_daily_longitudes(
 ) -> tuple[list[dict[str, float]], list]:
     """Vectorized ephemeris scan — returns (day_lons, dates). Moon excluded."""
     n_days = (scan_end - scan_start).days + 1
-    dates  = [scan_start + timedelta(days=i) for i in range(n_days)]
+    dates = [scan_start + timedelta(days=i) for i in range(n_days)]
 
     planets_obj, ts = _load_ephemeris()
-    earth  = planets_obj["earth"]
-    times  = ts.from_datetimes(dates)
+    earth = planets_obj["earth"]
+    times = ts.from_datetimes(dates)
     tt_arr = times.tt
 
     day_lons: list[dict[str, float]] = [{} for _ in range(n_days)]
@@ -447,8 +487,8 @@ def _scan_daily_longitudes(
             )
 
     for i in range(n_days):
-        tt     = float(tt_arr[i])
-        T      = (tt - _J2000) / _DAYS_PER_CENTURY
+        tt = float(tt_arr[i])
+        T = (tt - _J2000) / _DAYS_PER_CENTURY
         nn_lon = (_NN_LON_J2000 - _NN_RATE * T) % 360
         if zodiac_system == "sidereal":
             nn_lon = (nn_lon - _lahiri_ayanamsa(tt)) % 360
@@ -459,9 +499,7 @@ def _scan_daily_longitudes(
 
 
 # Canonical planet order matching compute_planet_positions output (Moon excluded).
-_PLANET_ORDER = {
-    name: i for i, (name, _) in enumerate(PLANETS) if name not in _TRANSIT_WINDOW_SKIP
-}
+_PLANET_ORDER = {name: i for i, (name, _) in enumerate(PLANETS) if name not in _TRANSIT_WINDOW_SKIP}
 _PLANET_ORDER["North Node"] = len(_PLANET_ORDER)
 _PLANET_ORDER["South Node"] = len(_PLANET_ORDER) + 1
 
@@ -475,7 +513,7 @@ def _build_sky_windows(
     for i, lons in enumerate(day_lons):
         names = sorted(lons.keys(), key=lambda n: _PLANET_ORDER.get(n, 999))
         for j, name1 in enumerate(names):
-            for name2 in names[j + 1:]:
+            for name2 in names[j + 1 :]:
                 if {name1, name2} == {"North Node", "South Node"}:
                     continue
                 diff = _angular_difference(lons[name1], lons[name2])
@@ -484,8 +522,12 @@ def _build_sky_windows(
                         active.setdefault((name1, name2, aspect_name), []).append(i)
                         break
     return [
-        {"planet1": p1, "planet2": p2, "aspect": asp,
-         "windows": _group_indices_to_windows(idxs, dates)}
+        {
+            "planet1": p1,
+            "planet2": p2,
+            "aspect": asp,
+            "windows": _group_indices_to_windows(idxs, dates),
+        }
         for (p1, p2, asp), idxs in active.items()
     ]
 
@@ -500,10 +542,10 @@ def compute_transit_windows(
 
     Moon is excluded. Returns [{transit_planet, natal_planet, aspect, windows: [{start, end}]}].
     """
-    center     = (center_dt or datetime.now(timezone.utc)).replace(tzinfo=timezone.utc)
-    half       = timedelta(days=window_months * 30)
+    center = (center_dt or datetime.now(timezone.utc)).replace(tzinfo=timezone.utc)
+    half = timedelta(days=window_months * 30)
     scan_start = max(center - half, EPHEMERIS_START + timedelta(days=1))
-    scan_end   = min(center + half, EPHEMERIS_END - timedelta(days=1))
+    scan_end = min(center + half, EPHEMERIS_END - timedelta(days=1))
     day_lons, dates = _scan_daily_longitudes(zodiac_system, scan_start, scan_end)
     return _build_transit_windows(day_lons, dates, natal_positions)
 
@@ -517,9 +559,9 @@ def compute_sky_windows(
 
     Moon is excluded. Returns [{planet1, planet2, aspect, windows: [{start, end}]}].
     """
-    center     = (center_dt or datetime.now(timezone.utc)).replace(tzinfo=timezone.utc)
-    half       = timedelta(days=window_months * 30)
+    center = (center_dt or datetime.now(timezone.utc)).replace(tzinfo=timezone.utc)
+    half = timedelta(days=window_months * 30)
     scan_start = max(center - half, EPHEMERIS_START + timedelta(days=1))
-    scan_end   = min(center + half, EPHEMERIS_END - timedelta(days=1))
+    scan_end = min(center + half, EPHEMERIS_END - timedelta(days=1))
     day_lons, dates = _scan_daily_longitudes(zodiac_system, scan_start, scan_end)
     return _build_sky_windows(day_lons, dates)

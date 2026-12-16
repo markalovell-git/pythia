@@ -13,9 +13,7 @@ def setup_logging(level: int = LOG_LEVEL):
     log_file = paths.log_dir() / "pythia.log"
     handlers = [
         logging.StreamHandler(sys.stderr),
-        RotatingFileHandler(
-            str(log_file), maxBytes=1_000_000, backupCount=3, encoding="utf-8"
-        ),
+        RotatingFileHandler(str(log_file), maxBytes=1_000_000, backupCount=3, encoding="utf-8"),
     ]
 
     logging.basicConfig(level=level, format=fmt, datefmt=datefmt, handlers=handlers)

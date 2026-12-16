@@ -27,16 +27,16 @@ from app.frontend.workers.stream_worker import StreamWorker
 
 _ASPECT_ABBR = {
     "conjunction": "☌",
-    "sextile":     "⚹",
-    "square":      "□",
-    "trine":       "△",
-    "opposition":  "☍",
+    "sextile": "⚹",
+    "square": "□",
+    "trine": "△",
+    "opposition": "☍",
 }
 
 _CATEGORY_COLORS = {
-    "major":    "#e8c060",
-    "notable":  "#80c0e0",
-    "minor":    "#8080aa",
+    "major": "#e8c060",
+    "notable": "#80c0e0",
+    "minor": "#8080aa",
 }
 
 _BROWSER_SS = "background-color: #0d0d1a; border: none; font-size: 15px; padding: 2px;"
@@ -118,26 +118,26 @@ class ConsultView(QWidget):
         self._longer_text: str = ""
         self._today_accumulated: str = ""
         self._longer_accumulated: str = ""
-        self._natal_worker:        ApiWorker | None = None
-        self._ai_settings_worker:  ApiWorker | None = None
-        self._transit_worker:      ApiWorker | None = None
-        self._windows_worker:      ApiWorker | None = None
-        self._user_worker:         ApiWorker | None = None
-        self._today_cache_worker:  ApiWorker | None = None
+        self._natal_worker: ApiWorker | None = None
+        self._ai_settings_worker: ApiWorker | None = None
+        self._transit_worker: ApiWorker | None = None
+        self._windows_worker: ApiWorker | None = None
+        self._user_worker: ApiWorker | None = None
+        self._today_cache_worker: ApiWorker | None = None
         self._longer_cache_worker: ApiWorker | None = None
-        self._today_worker:        ApiWorker | None = None
-        self._longer_worker:       ApiWorker | None = None
-        self._history_worker:      ApiWorker | None = None
-        self._chat_worker:         StreamWorker | None = None
-        self._chat_accumulated:    str = ""
-        self._pending_user_msg:    str = ""
-        self._streaming_bubble:    QLabel | None = None
+        self._today_worker: ApiWorker | None = None
+        self._longer_worker: ApiWorker | None = None
+        self._history_worker: ApiWorker | None = None
+        self._chat_worker: StreamWorker | None = None
+        self._chat_accumulated: str = ""
+        self._pending_user_msg: str = ""
+        self._streaming_bubble: QLabel | None = None
         self._chat_pending_scroll: bool = False
-        self._chat_think_step:     int = 0
+        self._chat_think_step: int = 0
         self._chat_think_timer = QTimer(self)
         self._chat_think_timer.setInterval(450)
         self._chat_think_timer.timeout.connect(self._tick_chat_thinking)
-        self._bg_workers:          list[ApiWorker] = []  # fire-and-forget refs
+        self._bg_workers: list[ApiWorker] = []  # fire-and-forget refs
         self._generated = False
         self._longer_done = False
         self._today_done = False
@@ -167,9 +167,7 @@ class ConsultView(QWidget):
 
         # Transit summary bar
         self._transit_bar = QLabel("Loading transits…")
-        self._transit_bar.setStyleSheet(
-            "color: #8080aa; font-size: 13px; padding: 4px 0;"
-        )
+        self._transit_bar.setStyleSheet("color: #8080aa; font-size: 13px; padding: 4px 0;")
         self._transit_bar.setWordWrap(True)
         root.addWidget(self._transit_bar)
 
@@ -198,7 +196,9 @@ class ConsultView(QWidget):
         longer_layout = QVBoxLayout(longer_group)
         longer_layout.setContentsMargins(4, 4, 4, 4)
         self._longer_generated_label = QLabel()
-        self._longer_generated_label.setStyleSheet("color: #6060a0; font-size: 11px; padding: 0 2px;")
+        self._longer_generated_label.setStyleSheet(
+            "color: #6060a0; font-size: 11px; padding: 0 2px;"
+        )
         self._longer_generated_label.setVisible(False)
         longer_layout.addWidget(self._longer_generated_label)
         self._longer_scroll = _ScrollLabel()
@@ -318,9 +318,14 @@ class ConsultView(QWidget):
     def _try_generate(self):
         # _ai_settings must be in before generating, or StreamWorker would
         # silently fall back to the Ollama defaults for Claude/OpenAI users.
-        if (self._natal is not None and self._transits is not None
-                and self._windows is not None and self._user is not None
-                and self._ai_settings and not self._generated):
+        if (
+            self._natal is not None
+            and self._transits is not None
+            and self._windows is not None
+            and self._user is not None
+            and self._ai_settings
+            and not self._generated
+        ):
             self._generated = True
             self._populate_transit_bar()
             self._check_cache_then_generate(skip_cache=False)
@@ -368,7 +373,9 @@ class ConsultView(QWidget):
         self._today_cache_worker.error.connect(lambda _: self._start_today_llm())
         self._today_cache_worker.start()
 
-        self._longer_cache_worker = ApiWorker(api_client.get_consult_cache, self._user_id, "longer_term")
+        self._longer_cache_worker = ApiWorker(
+            api_client.get_consult_cache, self._user_id, "longer_term"
+        )
         self._longer_cache_worker.result.connect(self._on_longer_cache)
         self._longer_cache_worker.error.connect(lambda _: self._start_longer_llm())
         self._longer_cache_worker.start()
@@ -405,7 +412,8 @@ class ConsultView(QWidget):
             self._user, self._natal, self._transits, self._windows or [], "today"
         )
         w = StreamWorker(
-            self._ai_settings, llm_client.DAILY_SYSTEM_PROMPT,
+            self._ai_settings,
+            llm_client.DAILY_SYSTEM_PROMPT,
             [{"role": "user", "content": payload}],
         )
         w.chunk.connect(self._on_today_chunk)
@@ -421,7 +429,8 @@ class ConsultView(QWidget):
             self._user, self._natal, self._transits, self._windows or [], "longer_term"
         )
         w = StreamWorker(
-            self._ai_settings, llm_client.LONGVIEW_SYSTEM_PROMPT,
+            self._ai_settings,
+            llm_client.LONGVIEW_SYSTEM_PROMPT,
             [{"role": "user", "content": payload}],
         )
         w.chunk.connect(self._on_longer_chunk)
@@ -525,7 +534,9 @@ class ConsultView(QWidget):
         if self._longer_text:
             context_parts.append(f"LONGER-TERM READING:\n{self._longer_text}")
         if context_parts:
-            system += "\n\nCONTEXT — READINGS ALREADY GIVEN TO THE USER:\n\n" + "\n\n".join(context_parts)
+            system += "\n\nCONTEXT — READINGS ALREADY GIVEN TO THE USER:\n\n" + "\n\n".join(
+                context_parts
+            )
         return system
 
     def _on_send(self):
@@ -598,10 +609,10 @@ class ConsultView(QWidget):
             if bubble is not None:
                 bubble.setText(reply)  # replace any mid-sentence cutoff with the clean version
             self._chat_history.append({"role": "assistant", "content": reply})
-            self._fire_and_forget(api_client.append_chat_message, self._user_id, "user", self._pending_user_msg)
             self._fire_and_forget(
-                api_client.append_chat_message, self._user_id, "assistant", reply
+                api_client.append_chat_message, self._user_id, "user", self._pending_user_msg
             )
+            self._fire_and_forget(api_client.append_chat_message, self._user_id, "assistant", reply)
         elif bubble is not None:
             # Stream ended with no content and no error handled below — drop the
             # empty bubble and the unanswered user turn.
@@ -667,9 +678,7 @@ class ConsultView(QWidget):
             )
             bubble.setAlignment(Qt.AlignmentFlag.AlignLeft)
         else:  # error
-            bubble.setStyleSheet(
-                "color: #e06060; font-size: 13px; padding: 4px; margin: 2px;"
-            )
+            bubble.setStyleSheet("color: #e06060; font-size: 13px; padding: 4px; margin: 2px;")
 
         # Insert before the trailing stretch
         count = self._chat_inner_layout.count()
