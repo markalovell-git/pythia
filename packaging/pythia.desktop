@@ -8,4 +8,4 @@ Icon=pythia
 Terminal=false
 Categories=Education;
 StartupNotify=true
-StartupWMClass=Pythia
+StartupWMClass=pythia

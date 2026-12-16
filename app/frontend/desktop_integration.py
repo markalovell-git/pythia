@@ -75,8 +75,28 @@ def _refresh_caches() -> None:
             pass  # best-effort; GNOME also rescans on next login
 
 
+# Characters that make an Exec argument need quoting (Desktop Entry spec,
+# "The Exec key"): whitespace plus the shell-reserved characters.
+_EXEC_RESERVED = set(" \t\n\"'\\><~|&;$*?#()`")
+
+
+def _exec_arg(path: Path) -> str:
+    """One Exec argument, quoted and escaped as the Desktop Entry spec requires.
+
+    Inside double quotes, `"`, backtick, `$` and backslash take a backslash;
+    the file's string escaping then doubles every backslash. `%` is a field-code
+    prefix, so a literal one is written `%%`. Plain paths are left unquoted.
+    """
+    s = str(path)
+    if any(c in _EXEC_RESERVED for c in s):
+        for c in '\\"`$':
+            s = s.replace(c, "\\" + c)
+        s = '"' + s.replace("\\", "\\\\") + '"'
+    return s.replace("%", "%%")
+
+
 def _desktop_contents(appimage: Path) -> str:
-    return _DESKTOP_TEMPLATE.format(exec=appimage, wm_class=WM_CLASS)
+    return _DESKTOP_TEMPLATE.format(exec=_exec_arg(appimage), wm_class=WM_CLASS)
 
 
 def install() -> tuple[bool, str]:
