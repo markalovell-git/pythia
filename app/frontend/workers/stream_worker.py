@@ -28,11 +28,11 @@ class StreamWorker(QThread):
     def run(self):
         provider = self._ai_settings.get("ai_provider", "ollama")
         key = (
-            self._ai_settings.get("anthropic_key") if provider == "claude"
+            self._ai_settings.get("anthropic_key") if provider == "anthropic"
             else self._ai_settings.get("openai_key") if provider == "openai"
             else ""
         )
-        if provider == "claude":
+        if provider == "anthropic":
             model = self._ai_settings.get("anthropic_model") or DEFAULT_ANTHROPIC_MODEL
         elif provider == "openai":
             model = self._ai_settings.get("openai_model") or DEFAULT_OPENAI_MODEL

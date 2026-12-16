@@ -48,7 +48,7 @@ def category_display(slug: str) -> str:
 
 
 # AI providers offered in Settings (the stored ai_provider value)
-VALID_AI_PROVIDERS = {"ollama", "claude", "openai"}
+VALID_AI_PROVIDERS = {"ollama", "anthropic", "openai"}
 
 # AI provider defaults — used as DB column defaults and frontend fallbacks
 DEFAULT_ANTHROPIC_MODEL = "claude-opus-4-8"

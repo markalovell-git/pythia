@@ -42,7 +42,7 @@ def test_key_saved_via_api_is_not_stored_plaintext(client, created_user, tmp_pat
 
     resp = client.put(
         f"/api/update_user_settings/{created_user}",
-        json={"ai_provider": "claude", "anthropic_key": "sk-ant-secret"},
+        json={"ai_provider": "anthropic", "anthropic_key": "sk-ant-secret"},
     )
     assert resp.status_code == 200
     # The API returns the resolved key to the (local) frontend…

@@ -17,7 +17,7 @@ _HOUSE_SYSTEM_LABELS = {"placidus": "Placidus", "whole_sign": "Whole Sign"}
 
 # Which settings field and default the shared Model box maps to, per provider
 _PROVIDER_MODEL_FIELDS = {
-    "claude": ("anthropic_model", DEFAULT_ANTHROPIC_MODEL),
+    "anthropic": ("anthropic_model", DEFAULT_ANTHROPIC_MODEL),
     "openai": ("openai_model",    DEFAULT_OPENAI_MODEL),
     "ollama": ("ollama_model",    DEFAULT_OLLAMA_MODEL),
 }
@@ -37,7 +37,7 @@ def _calculate_chart_detail(user_id: str) -> chart_model.ChartData:
 
 _AI_PROVIDERS = [
     ("Ollama (local)",    "ollama"),
-    ("Claude (Anthropic)", "claude"),
+    ("Claude (Anthropic)", "anthropic"),
     ("ChatGPT (OpenAI)",  "openai"),
 ]
 
@@ -243,7 +243,7 @@ class SettingsView(QWidget):
             return
         model_field, _ = _PROVIDER_MODEL_FIELDS[prev]
         self._ai[model_field] = self.model_edit.text().strip() or None
-        if prev == "claude":
+        if prev == "anthropic":
             self._ai["anthropic_key"] = self.ai_key_edit.text().strip() or None
         elif prev == "openai":
             self._ai["openai_key"] = self.ai_key_edit.text().strip() or None
@@ -263,7 +263,7 @@ class SettingsView(QWidget):
             if w:
                 w.setVisible(is_ollama)
         # Swap the key/model fields over to the new provider's values
-        if provider == "claude":
+        if provider == "anthropic":
             self.ai_key_edit.setText(self._ai.get("anthropic_key") or "")
         elif provider == "openai":
             self.ai_key_edit.setText(self._ai.get("openai_key") or "")

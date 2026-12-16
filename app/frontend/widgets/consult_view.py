@@ -672,5 +672,5 @@ class ConsultView(QWidget):
 
     def _update_provider_label(self):
         provider = self._ai_settings.get("ai_provider", "ollama")
-        labels = {"ollama": "Ollama", "claude": "Claude", "openai": "ChatGPT"}
+        labels = {"ollama": "Ollama", "anthropic": "Claude", "openai": "ChatGPT"}
         self._provider_label.setText(f"Provider: {labels.get(provider, provider)}")

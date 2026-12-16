@@ -128,14 +128,14 @@ def test_switching_polar_user_to_placidus_is_rejected(client):
     assert client.get(f"/api/get_user_settings/{user_id}").json()["house_system"] == "whole_sign"
 
 
-@pytest.mark.parametrize("provider", ["ollama", "claude", "openai"])
+@pytest.mark.parametrize("provider", ["ollama", "anthropic", "openai"])
 def test_valid_ai_providers_accepted(client, created_user, provider):
     response = client.put(f"/api/update_user_settings/{created_user}", json={"ai_provider": provider})
     assert response.status_code == 200
     assert response.json()["ai_provider"] == provider
 
 
-@pytest.mark.parametrize("provider", ["anthropic", "gemini", ""])
+@pytest.mark.parametrize("provider", ["claude", "gemini", ""])
 def test_unknown_ai_provider_rejected(client, created_user, provider):
     response = client.put(f"/api/update_user_settings/{created_user}", json={"ai_provider": provider})
     assert response.status_code == 422

@@ -280,8 +280,8 @@ def stream_chat(
     reasoning pass entirely — used for chat, where short replies matter and a
     leaked/half-tagged <think> block would otherwise pollute the bubble.
     """
-    if provider == "claude":
-        yield from _strip_think(_stream_claude(api_key, model, system, messages))
+    if provider == "anthropic":
+        yield from _strip_think(_stream_anthropic(api_key, model, system, messages))
     elif provider == "openai":
         yield from _strip_think(_stream_openai(api_key, model, system, messages))
     else:
@@ -366,7 +366,7 @@ def _stream_ollama(base_url: str, model: str, system: str, messages: list[dict],
         raise RuntimeError(f"Ollama error {e.response.status_code}: {e.response.text}") from e
 
 
-def _stream_claude(api_key: str, model: str, system: str, messages: list[dict]):
+def _stream_anthropic(api_key: str, model: str, system: str, messages: list[dict]):
     if not api_key:
         raise RuntimeError("No Anthropic API key configured. Add one in Settings → AI Interpreter.")
     try:
