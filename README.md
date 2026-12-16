@@ -64,10 +64,11 @@ update. To build the AppImage locally instead: `bash scripts/build_appimage.sh`.
 uv run pytest
 ```
 
-Lint (unused code, import order, common errors):
+Lint (unused code, import order, likely bugs) and formatting:
 
 ```
 uv run ruff check .          # add --fix to sort imports automatically
+uv run ruff format .         # CI fails on unformatted code
 ```
 
 CI runs both on every push to `main` (and before every release).

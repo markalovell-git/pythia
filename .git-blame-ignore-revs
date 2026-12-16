@@ -1,0 +1,6 @@
+# Mechanical reformat commits, skipped by `git blame`.
+# Locally: git config blame.ignoreRevsFile .git-blame-ignore-revs
+# GitHub reads this file automatically.
+
+# Format the codebase with ruff format
+c8931540686fb00209555a895cdbc55d934b4d1a
