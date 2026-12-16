@@ -1,5 +1,6 @@
 import logging as _logging
 import os as _os
+from datetime import datetime, timezone
 
 import sqlcipher3
 from sqlalchemy import (
@@ -28,6 +29,16 @@ from app.common.constants import (
 _log = _logging.getLogger(__name__)
 
 _SQLITE_MAGIC = secrets.SQLITE_PLAINTEXT_MAGIC
+
+
+def utc_now() -> datetime:
+    """The current time for a timestamp column: UTC, stored without tzinfo.
+
+    Every DateTime column holds naive UTC; read one back with
+    ``.replace(tzinfo=timezone.utc)`` before converting it for display.
+    """
+    return datetime.now(timezone.utc).replace(tzinfo=None)
+
 
 # Fetched lazily (and once) so importing this module never touches the keyring.
 _db_key_cached: str | None = None

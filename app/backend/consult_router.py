@@ -1,11 +1,9 @@
-from datetime import datetime, timezone
-
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
 from app.backend.dependencies import get_user_or_404
-from app.common.database import ChatMessage, ConsultCache, UserData, get_db
+from app.common.database import ChatMessage, ConsultCache, UserData, get_db, utc_now
 
 consult_router = APIRouter()
 
@@ -13,7 +11,7 @@ _LONGER_TERM_DAYS = 7
 
 
 def _is_valid(entry: ConsultCache) -> bool:
-    now = datetime.now(timezone.utc).replace(tzinfo=None)
+    now = utc_now()
     if entry.horizon == "today":
         return entry.cached_at.date() == now.date()  # both UTC — avoids local/UTC date mismatch
     return (now - entry.cached_at).days < _LONGER_TERM_DAYS
@@ -57,7 +55,7 @@ async def set_consult_cache(
         .filter(ConsultCache.user_id == user_id, ConsultCache.horizon == horizon)
         .first()
     )
-    now = datetime.now(timezone.utc).replace(tzinfo=None)
+    now = utc_now()
     if entry is None:
         entry = ConsultCache(user_id=user_id, horizon=horizon, cached_at=now, content=body.content)
         db.add(entry)
@@ -97,7 +95,7 @@ async def append_chat_message(
 ):
     if body.role not in ("user", "assistant"):
         raise HTTPException(status_code=422, detail="role must be 'user' or 'assistant'")
-    now = datetime.now(timezone.utc).replace(tzinfo=None)
+    now = utc_now()
     db.add(ChatMessage(user_id=user_id, role=body.role, content=body.content, created_at=now))
     db.commit()
     return {"status": "ok"}

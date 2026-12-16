@@ -19,7 +19,7 @@ from app.astrology.scoring import (
 )
 from app.backend.dependencies import get_user_or_404
 from app.common.astro_utils import house_number as _house_number
-from app.common.database import NatalChart, UserData, get_db
+from app.common.database import NatalChart, UserData, get_db, utc_now
 
 chart_router = APIRouter()
 
@@ -79,8 +79,7 @@ async def calculate_natal_chart(
     except ValueError as e:
         raise HTTPException(status_code=422, detail=str(e)) from e
 
-    # Stored as naive UTC, like every other timestamp column.
-    now = datetime.now(timezone.utc).replace(tzinfo=None)
+    now = utc_now()
     chart = db.query(NatalChart).filter(NatalChart.user_id == user_id).first()
     if chart:
         chart.positions = positions

@@ -1,5 +1,5 @@
 import uuid
-from datetime import date, datetime, timedelta, timezone
+from datetime import date, timedelta
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session
 from app.backend.dependencies import get_user_or_404
 from app.backend.diary_export import build_diary_xml
 from app.backend.diary_import import parse_diary_xml
-from app.common.database import DiaryEntry, Location, UserData, get_db
+from app.common.database import DiaryEntry, Location, UserData, get_db, utc_now
 
 diary_router = APIRouter()
 
@@ -113,7 +113,7 @@ async def create_diary_entry(
     db: Session = Depends(get_db),
     user: UserData = Depends(get_user_or_404),
 ):
-    now = datetime.now(timezone.utc).replace(tzinfo=None)
+    now = utc_now()
     entry = DiaryEntry(
         entry_id=str(uuid.uuid4()),
         user_id=user_id,
@@ -148,7 +148,7 @@ async def update_diary_entry(entry_id: str, body: DiaryEntryUpdate, db: Session 
         data["segment_start"] = int(data["segment_start"])
     for field, value in data.items():
         setattr(entry, field, value)
-    entry.updated_at = datetime.now(timezone.utc).replace(tzinfo=None)
+    entry.updated_at = utc_now()
     db.commit()
     db.refresh(entry)
     return _entry_response(entry, db)
@@ -212,7 +212,7 @@ async def import_diary(
 
     try:
         deleted = db.query(DiaryEntry).filter(DiaryEntry.user_id == user_id).delete()
-        now = datetime.now(timezone.utc).replace(tzinfo=None)
+        now = utc_now()
         for i, item in enumerate(parsed):
             db.add(
                 DiaryEntry(
