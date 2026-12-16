@@ -1,8 +1,9 @@
 from fastapi import APIRouter, HTTPException, Depends, Query
 from sqlalchemy.orm import Session
+from app.backend.dependencies import get_user_or_404
 from datetime import datetime, timezone
 
-from app.common.database import get_db, UserData, UserSettings, NatalChart
+from app.common.database import get_db, UserData, NatalChart
 from app.common.astro_utils import house_number as _house_number
 from app.astrology.chart import compute_natal_chart, compute_transits, compute_planet_positions, compute_sky_aspects, compute_transit_windows, compute_sky_windows
 from app.astrology.scoring import score_transit, categorize, get_timescale, DEFAULT_CONFIG
@@ -38,21 +39,14 @@ def _parse_date_param(date: str | None) -> datetime | None:
     return dt.replace(tzinfo=timezone.utc) if dt.tzinfo is None else dt.astimezone(timezone.utc)
 
 
-def _get_settings_or_404(user_id: str, db: Session) -> UserSettings:
-    settings = db.query(UserSettings).filter(UserSettings.user_id == user_id).first()
-    if not settings:
-        raise HTTPException(status_code=404, detail="User not found")
-    return settings
-
-
 
 @chart_router.post("/calculate_natal_chart/{user_id}")
-async def calculate_natal_chart(user_id: str, db: Session = Depends(get_db)):
-    user = db.query(UserData).filter(UserData.user_id == user_id).first()
-    if not user:
-        raise HTTPException(status_code=404, detail="User not found")
-
-    settings = _get_settings_or_404(user_id, db)
+async def calculate_natal_chart(
+    user_id: str,
+    db: Session = Depends(get_db),
+    user: UserData = Depends(get_user_or_404),
+):
+    settings = user.settings
     try:
         positions, cusps = compute_natal_chart(
             user.birth_datetime, user.birth_timezone, settings.zodiac_system,
@@ -85,14 +79,18 @@ async def calculate_natal_chart(user_id: str, db: Session = Depends(get_db)):
 
 
 @chart_router.get("/get_natal_chart/{user_id}")
-async def get_natal_chart(user_id: str, db: Session = Depends(get_db)):
+async def get_natal_chart(
+    user_id: str,
+    db: Session = Depends(get_db),
+    user: UserData = Depends(get_user_or_404),
+):
     chart = db.query(NatalChart).filter(NatalChart.user_id == user_id).first()
     if not chart:
         raise HTTPException(
             status_code=404,
             detail="Natal chart not found — call /calculate_natal_chart first",
         )
-    settings = _get_settings_or_404(user_id, db)
+    settings = user.settings
     return {
         "user_id":       user_id,
         "zodiac_system": settings.zodiac_system,
@@ -108,6 +106,7 @@ async def calculate_transits(
     user_id: str,
     date: str | None = Query(None, description="ISO datetime to calculate transits for, e.g. 1997-04-15T12:00:00. Defaults to now."),
     db: Session = Depends(get_db),
+    user: UserData = Depends(get_user_or_404),
 ):
     chart = db.query(NatalChart).filter(NatalChart.user_id == user_id).first()
     if not chart:
@@ -116,7 +115,7 @@ async def calculate_transits(
             detail="Natal chart not found — call /calculate_natal_chart first",
         )
     dt = _parse_date_param(date)
-    settings = _get_settings_or_404(user_id, db)
+    settings = user.settings
     try:
         transits = compute_transits(chart.positions, settings.zodiac_system, dt)
     except ValueError as e:
@@ -153,12 +152,13 @@ async def get_transit_windows(
     user_id: str,
     date: str | None = Query(None, description="ISO datetime to center the 12-month scan on, e.g. 2026-05-17T12:00:00. Defaults to now."),
     db: Session = Depends(get_db),
+    user: UserData = Depends(get_user_or_404),
 ):
     chart = db.query(NatalChart).filter(NatalChart.user_id == user_id).first()
     if not chart:
         raise HTTPException(status_code=404, detail="Natal chart not found — call /calculate_natal_chart first")
     dt = _parse_date_param(date)
-    settings = _get_settings_or_404(user_id, db)
+    settings = user.settings
     try:
         windows = compute_transit_windows(chart.positions, settings.zodiac_system, dt)
     except ValueError as e:
@@ -175,8 +175,9 @@ async def get_sky_aspects(
     user_id: str,
     date: str | None = Query(None, description="ISO datetime, e.g. 2026-05-11T12:00:00. Defaults to now."),
     db: Session = Depends(get_db),
+    user: UserData = Depends(get_user_or_404),
 ):
-    settings = _get_settings_or_404(user_id, db)
+    settings = user.settings
     dt = _parse_date_param(date) or datetime.now(timezone.utc)
     try:
         aspects = compute_sky_aspects(settings.zodiac_system, dt)
@@ -194,8 +195,9 @@ async def get_sky_windows(
     user_id: str,
     date: str | None = Query(None, description="ISO datetime to center the 12-month scan on, e.g. 2026-05-17T12:00:00. Defaults to now."),
     db: Session = Depends(get_db),
+    user: UserData = Depends(get_user_or_404),
 ):
-    settings = _get_settings_or_404(user_id, db)
+    settings = user.settings
     dt = _parse_date_param(date)
     try:
         windows = compute_sky_windows(settings.zodiac_system, dt)
@@ -213,8 +215,9 @@ async def get_transit_positions(
     user_id: str,
     date: str | None = Query(None, description="ISO datetime to compute positions for, e.g. 2026-05-10T12:00:00. Defaults to now."),
     db: Session = Depends(get_db),
+    user: UserData = Depends(get_user_or_404),
 ):
-    settings = _get_settings_or_404(user_id, db)
+    settings = user.settings
     dt = _parse_date_param(date) or datetime.now(timezone.utc)
     try:
         positions = compute_planet_positions(dt, settings.zodiac_system)

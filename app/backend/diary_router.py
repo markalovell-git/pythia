@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session
 
 from app.backend.diary_export import build_diary_xml
 from app.backend.diary_import import parse_diary_xml
+from app.backend.dependencies import get_user_or_404
 from app.common.database import get_db, UserData, DiaryEntry, Location
 
 diary_router = APIRouter()
@@ -83,10 +84,11 @@ def _entry_response(entry: DiaryEntry, db: Session) -> dict:
 
 @diary_router.get("/get_diary_entries/{user_id}")
 async def get_diary_entries(
-    user_id: str, date: date | None = None, db: Session = Depends(get_db)
+    user_id: str,
+    date: date | None = None,
+    db: Session = Depends(get_db),
+    user: UserData = Depends(get_user_or_404),
 ):
-    if not db.query(UserData).filter(UserData.user_id == user_id).first():
-        raise HTTPException(status_code=404, detail="User not found")
     q = db.query(DiaryEntry).filter(DiaryEntry.user_id == user_id)
     if date:
         q = q.filter(DiaryEntry.entry_date == date)
@@ -95,9 +97,11 @@ async def get_diary_entries(
 
 
 @diary_router.get("/diary_dates/{user_id}")
-async def get_diary_dates(user_id: str, db: Session = Depends(get_db)):
-    if not db.query(UserData).filter(UserData.user_id == user_id).first():
-        raise HTTPException(status_code=404, detail="User not found")
+async def get_diary_dates(
+    user_id: str,
+    db: Session = Depends(get_db),
+    user: UserData = Depends(get_user_or_404),
+):
     rows = (
         db.query(DiaryEntry.entry_date)
         .filter(DiaryEntry.user_id == user_id)
@@ -109,10 +113,11 @@ async def get_diary_dates(user_id: str, db: Session = Depends(get_db)):
 
 @diary_router.post("/create_diary_entry/{user_id}")
 async def create_diary_entry(
-    user_id: str, body: DiaryEntryCreate, db: Session = Depends(get_db)
+    user_id: str,
+    body: DiaryEntryCreate,
+    db: Session = Depends(get_db),
+    user: UserData = Depends(get_user_or_404),
 ):
-    if not db.query(UserData).filter(UserData.user_id == user_id).first():
-        raise HTTPException(status_code=404, detail="User not found")
     now = datetime.utcnow()
     entry = DiaryEntry(
         entry_id=str(uuid.uuid4()),
@@ -167,10 +172,11 @@ async def delete_diary_entry(entry_id: str, db: Session = Depends(get_db)):
 
 
 @diary_router.get("/export_diary/{user_id}")
-async def export_diary(user_id: str, db: Session = Depends(get_db)):
-    user = db.query(UserData).filter(UserData.user_id == user_id).first()
-    if not user:
-        raise HTTPException(status_code=404, detail="User not found")
+async def export_diary(
+    user_id: str,
+    db: Session = Depends(get_db),
+    user: UserData = Depends(get_user_or_404),
+):
     entries = (
         db.query(DiaryEntry)
         .filter(DiaryEntry.user_id == user_id)
@@ -186,10 +192,13 @@ async def export_diary(user_id: str, db: Session = Depends(get_db)):
 
 
 @diary_router.post("/import_diary/{user_id}")
-async def import_diary(user_id: str, body: DiaryImport, db: Session = Depends(get_db)):
+async def import_diary(
+    user_id: str,
+    body: DiaryImport,
+    db: Session = Depends(get_db),
+    user: UserData = Depends(get_user_or_404),
+):
     """Replace ALL of this user's diary entries with those in the XML file."""
-    if not db.query(UserData).filter(UserData.user_id == user_id).first():
-        raise HTTPException(status_code=404, detail="User not found")
     # Parse before touching the DB, so a bad file leaves existing entries intact.
     try:
         parsed = parse_diary_xml(body.xml)

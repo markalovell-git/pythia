@@ -6,6 +6,7 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 import uuid
 
 from app.common import secrets
+from app.backend.dependencies import get_user_or_404
 from app.common.database import (
     get_db, UserData, UserSettings, NatalChart, DiaryEntry, ChatMessage, ConsultCache,
 )
@@ -115,20 +116,22 @@ async def submit_user_data(user_input: UserInput, db: Session = Depends(get_db))
 
 
 @user_data_router.put("/update_user_data/{user_id}")
-async def update_user_data(user_id: str, user_input: UserUpdateInput, db: Session = Depends(get_db)):
-    record = db.query(UserData).filter(UserData.user_id == user_id).first()
-    if not record:
-        raise HTTPException(status_code=404, detail="User not found")
-    settings = db.query(UserSettings).filter(UserSettings.user_id == user_id).first()
+async def update_user_data(
+    user_id: str,
+    user_input: UserUpdateInput,
+    db: Session = Depends(get_db),
+    user: UserData = Depends(get_user_or_404),
+):
+    settings = user.settings
     error = settings and placidus_latitude_error(settings.house_system, user_input.birth_lat)
     if error:
         raise HTTPException(status_code=422, detail=error)
-    record.name = user_input.name
-    record.birth_datetime = user_input.birth_datetime
-    record.birth_timezone = user_input.birth_timezone
-    record.birth_location = user_input.birth_location
-    record.birth_lat = user_input.birth_lat
-    record.birth_lon = user_input.birth_lon
+    user.name = user_input.name
+    user.birth_datetime = user_input.birth_datetime
+    user.birth_timezone = user_input.birth_timezone
+    user.birth_location = user_input.birth_location
+    user.birth_lat = user_input.birth_lat
+    user.birth_lon = user_input.birth_lon
     chart = db.query(NatalChart).filter(NatalChart.user_id == user_id).first()
     if chart:
         db.delete(chart)
@@ -137,19 +140,20 @@ async def update_user_data(user_id: str, user_input: UserUpdateInput, db: Sessio
 
 
 @user_data_router.get("/get_user_data/{user_id}")
-async def get_user_data(user_id: str, db: Session = Depends(get_db)):
-    record = db.query(UserData).filter(UserData.user_id == user_id).first()
-    if record is None:
-        raise HTTPException(status_code=404, detail="User data not found")
+async def get_user_data(
+    user_id: str,
+    db: Session = Depends(get_db),
+    user: UserData = Depends(get_user_or_404),
+):
     return {
         "user_data": {
-            "username": record.username,
-            "name": record.name,
-            "birth_datetime": record.birth_datetime,
-            "birth_timezone": record.birth_timezone,
-            "birth_location": record.birth_location,
-            "birth_lat": record.birth_lat,
-            "birth_lon": record.birth_lon,
+            "username": user.username,
+            "name": user.name,
+            "birth_datetime": user.birth_datetime,
+            "birth_timezone": user.birth_timezone,
+            "birth_location": user.birth_location,
+            "birth_lat": user.birth_lat,
+            "birth_lon": user.birth_lon,
         }
     }
 
@@ -164,16 +168,17 @@ async def list_users(db: Session = Depends(get_db)):
 
 
 @user_data_router.delete("/delete_user/{user_id}")
-async def delete_user(user_id: str, db: Session = Depends(get_db)):
-    record = db.query(UserData).filter(UserData.user_id == user_id).first()
-    if not record:
-        raise HTTPException(status_code=404, detail="User not found")
+async def delete_user(
+    user_id: str,
+    db: Session = Depends(get_db),
+    user: UserData = Depends(get_user_or_404),
+):
     # SQLite does not enforce the user_id foreign keys (no PRAGMA foreign_keys),
     # and only settings/natal_chart cascade through the ORM, so remove the
     # user's other rows explicitly. Same transaction: all of it or none of it.
     for model in (DiaryEntry, ChatMessage, ConsultCache):
         db.query(model).filter(model.user_id == user_id).delete()
-    db.delete(record)
+    db.delete(user)
     db.commit()
     for provider in ("anthropic", "openai"):
         secrets.delete_api_key(user_id, provider)

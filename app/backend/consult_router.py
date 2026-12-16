@@ -4,6 +4,7 @@ from fastapi import APIRouter, HTTPException, Depends
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
+from app.backend.dependencies import get_user_or_404
 from app.common.database import get_db, UserData, ConsultCache, ChatMessage
 
 consult_router = APIRouter()
@@ -19,11 +20,14 @@ def _is_valid(entry: ConsultCache) -> bool:
 
 
 @consult_router.get("/consult_cache/{user_id}/{horizon}")
-async def get_consult_cache(user_id: str, horizon: str, db: Session = Depends(get_db)):
+async def get_consult_cache(
+    user_id: str,
+    horizon: str,
+    db: Session = Depends(get_db),
+    user: UserData = Depends(get_user_or_404),
+):
     if horizon not in ("today", "longer_term"):
         raise HTTPException(status_code=422, detail="horizon must be 'today' or 'longer_term'")
-    if not db.query(UserData).filter(UserData.user_id == user_id).first():
-        raise HTTPException(status_code=404, detail="User not found")
     entry = (
         db.query(ConsultCache)
         .filter(ConsultCache.user_id == user_id, ConsultCache.horizon == horizon)
@@ -40,12 +44,14 @@ class CacheBody(BaseModel):
 
 @consult_router.put("/consult_cache/{user_id}/{horizon}")
 async def set_consult_cache(
-    user_id: str, horizon: str, body: CacheBody, db: Session = Depends(get_db)
+    user_id: str,
+    horizon: str,
+    body: CacheBody,
+    db: Session = Depends(get_db),
+    user: UserData = Depends(get_user_or_404),
 ):
     if horizon not in ("today", "longer_term"):
         raise HTTPException(status_code=422, detail="horizon must be 'today' or 'longer_term'")
-    if not db.query(UserData).filter(UserData.user_id == user_id).first():
-        raise HTTPException(status_code=404, detail="User not found")
     entry = (
         db.query(ConsultCache)
         .filter(ConsultCache.user_id == user_id, ConsultCache.horizon == horizon)
@@ -64,14 +70,12 @@ async def set_consult_cache(
 
 # ── Chat history ────────────────────────────────────────────────────────────────
 
-def _require_user(user_id: str, db: Session) -> None:
-    if not db.query(UserData).filter(UserData.user_id == user_id).first():
-        raise HTTPException(status_code=404, detail="User not found")
-
-
 @consult_router.get("/chat_history/{user_id}")
-async def get_chat_history(user_id: str, db: Session = Depends(get_db)):
-    _require_user(user_id, db)
+async def get_chat_history(
+    user_id: str,
+    db: Session = Depends(get_db),
+    user: UserData = Depends(get_user_or_404),
+):
     rows = (
         db.query(ChatMessage)
         .filter(ChatMessage.user_id == user_id)
@@ -88,11 +92,13 @@ class ChatMessageBody(BaseModel):
 
 @consult_router.post("/chat_history/{user_id}")
 async def append_chat_message(
-    user_id: str, body: ChatMessageBody, db: Session = Depends(get_db)
+    user_id: str,
+    body: ChatMessageBody,
+    db: Session = Depends(get_db),
+    user: UserData = Depends(get_user_or_404),
 ):
     if body.role not in ("user", "assistant"):
         raise HTTPException(status_code=422, detail="role must be 'user' or 'assistant'")
-    _require_user(user_id, db)
     now = datetime.now(timezone.utc).replace(tzinfo=None)
     db.add(ChatMessage(user_id=user_id, role=body.role, content=body.content, created_at=now))
     db.commit()
@@ -100,8 +106,11 @@ async def append_chat_message(
 
 
 @consult_router.delete("/chat_history/{user_id}")
-async def clear_chat_history(user_id: str, db: Session = Depends(get_db)):
-    _require_user(user_id, db)
+async def clear_chat_history(
+    user_id: str,
+    db: Session = Depends(get_db),
+    user: UserData = Depends(get_user_or_404),
+):
     db.query(ChatMessage).filter(ChatMessage.user_id == user_id).delete()
     db.commit()
     return {"status": "ok"}

@@ -3,6 +3,7 @@ from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
 from app.common import secrets
+from app.backend.dependencies import get_user_or_404
 from app.common.database import get_db, UserData, UserSettings, NatalChart
 from app.common.constants import (
     VALID_ZODIAC_SYSTEMS, VALID_HOUSE_SYSTEMS, VALID_AI_PROVIDERS,
@@ -47,16 +48,21 @@ def _settings_response(user_id: str, settings: UserSettings) -> dict:
 
 
 @user_settings_router.get("/get_user_settings/{user_id}")
-async def get_user_settings(user_id: str, db: Session = Depends(get_db)):
-    if not db.query(UserData).filter(UserData.user_id == user_id).first():
-        raise HTTPException(status_code=404, detail="User not found")
-    settings = db.query(UserSettings).filter(UserSettings.user_id == user_id).first()
+async def get_user_settings(
+    user_id: str,
+    db: Session = Depends(get_db),
+    user: UserData = Depends(get_user_or_404),
+):
+    settings = user.settings
     return _settings_response(user_id, settings)
 
 
 @user_settings_router.put("/update_user_settings/{user_id}")
 async def update_user_settings(
-    user_id: str, update: SettingsUpdate, db: Session = Depends(get_db)
+    user_id: str,
+    update: SettingsUpdate,
+    db: Session = Depends(get_db),
+    user: UserData = Depends(get_user_or_404),
 ):
     if update.zodiac_system is not None and update.zodiac_system not in VALID_ZODIAC_SYSTEMS:
         raise HTTPException(
@@ -73,14 +79,11 @@ async def update_user_settings(
             status_code=422,
             detail=f"ai_provider must be one of {sorted(VALID_AI_PROVIDERS)}",
         )
-    user = db.query(UserData).filter(UserData.user_id == user_id).first()
-    if not user:
-        raise HTTPException(status_code=404, detail="User not found")
     if update.house_system is not None:
         error = placidus_latitude_error(update.house_system, user.birth_lat)
         if error:
             raise HTTPException(status_code=422, detail=error)
-    settings = db.query(UserSettings).filter(UserSettings.user_id == user_id).first()
+    settings = user.settings
     if update.zodiac_system is not None:
         settings.zodiac_system = update.zodiac_system
     if update.house_system is not None:
