@@ -22,9 +22,7 @@ from app.common.constants import (
     placidus_latitude_error,
 )
 from app.common.logging_config import get_logger
-from app.common.timezones import timezone_at
-from app.frontend import api_client
-from app.frontend.models import user_model
+from app.frontend.models import location_model, user_model
 from app.frontend.workers.api_worker import ApiWorker
 
 log = get_logger(__name__)
@@ -154,22 +152,21 @@ class _LocationPage(QWizardPage):
         self.search_btn.setEnabled(False)
         self.result_label.setText("Searching…")
         self.result_label.setStyleSheet("color: #888;")
-        self._geocode_worker = ApiWorker(api_client.geocode, query)
+        self._geocode_worker = ApiWorker(location_model.geocode, query)
         self._geocode_worker.result.connect(self._on_geocode_result)
         self._geocode_worker.error.connect(self._on_geocode_error)
         self._geocode_worker.start()
 
-    def _on_geocode_result(self, result):
+    def _on_geocode_result(self, place: location_model.GeocodedPlace | None):
         self.search_btn.setEnabled(True)
-        if not result:
+        if place is None:
             self.result_label.setText("Location not found. Try a different search.")
             self.result_label.setStyleSheet("color: red;")
             return
-        self._location_str = result["display_name"]
-        self._lat = float(result["lat"])
-        self._lon = float(result["lon"])
-        tz = timezone_at(self._lat, self._lon)
-        self._tz = tz or ""
+        self._location_str = place.name
+        self._lat = place.latitude
+        self._lon = place.longitude
+        self._tz = place.timezone or ""
         self.result_label.setText(f"Found: {self._location_str}")
         self.result_label.setStyleSheet("color: green;")
         self.tz_label.setText(f"Timezone: {self._tz or '(unknown — enter manually)'}")

@@ -10,8 +10,6 @@ from PyQt6.QtWidgets import (
 )
 
 from app.common.logging_config import get_logger
-from app.common.timezones import timezone_at
-from app.frontend import api_client
 from app.frontend.models import location_model
 from app.frontend.workers.api_worker import ApiWorker
 
@@ -132,22 +130,24 @@ class LocationPicker(QWidget):
         self.search_btn.setEnabled(False)
         self.status_label.setText("Searching…")
         self.status_label.setStyleSheet("color: #888;")
-        self._geocode_worker = ApiWorker(api_client.geocode, query)
+        self._geocode_worker = ApiWorker(location_model.geocode, query)
         self._geocode_worker.result.connect(self._on_geocode_result)
         self._geocode_worker.error.connect(self._on_geocode_error)
         self._geocode_worker.start()
 
-    def _on_geocode_result(self, result):
-        if not result:
+    def _on_geocode_result(self, place: location_model.GeocodedPlace | None):
+        if place is None:
             self.search_btn.setEnabled(True)
             self.status_label.setText("Location not found. Try a different search.")
             self.status_label.setStyleSheet("color: red;")
             return
-        name = result["display_name"]
-        lat = float(result["lat"])
-        lon = float(result["lon"])
-        tz = timezone_at(lat, lon)
-        self._save_worker = ApiWorker(location_model.create_location, name, lat, lon, tz)
+        self._save_worker = ApiWorker(
+            location_model.create_location,
+            place.name,
+            place.latitude,
+            place.longitude,
+            place.timezone,
+        )
         self._save_worker.result.connect(self._on_location_saved)
         self._save_worker.error.connect(self._on_geocode_error)
         self._save_worker.start()

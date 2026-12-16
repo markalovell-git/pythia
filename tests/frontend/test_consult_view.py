@@ -112,11 +112,16 @@ def test_cached_readings_are_shown_without_calling_the_model(qtbot, view, mock_a
 
 
 def test_cached_date_is_shown_in_local_time(qtbot, view, mock_api, monkeypatch):
-    # 03:00 UTC on 1 Dec is still 30 Nov in Chicago.
+    # The backend sends naive UTC; 03:00 UTC on 1 Dec is still 30 Nov in Chicago.
+    mock_api["get_consult_cache"].side_effect = lambda uid, horizon: {
+        "content": "cached",
+        "cached_at": "2026-12-01T03:00:00",
+    }
     monkeypatch.setenv("TZ", "America/Chicago")
     time.tzset()
     try:
-        view._set_longer_generated_date("2026-12-01T03:00:00")
+        view.load("u1")
+        _wait_readings(qtbot, view)
         assert view._longer_generated_label.text() == "Generated 30 Nov 2026"
     finally:
         monkeypatch.undo()

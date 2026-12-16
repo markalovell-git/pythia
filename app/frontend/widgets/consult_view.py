@@ -1,4 +1,4 @@
-from datetime import datetime, timezone
+from datetime import datetime
 
 from PyQt6.QtCore import Qt, QTimer
 from PyQt6.QtGui import QTextBlockFormat, QTextCursor
@@ -19,8 +19,7 @@ from PyQt6.QtWidgets import (
 )
 
 from app.common.constants import AI_PROVIDER_LABELS, DEFAULT_AI_PROVIDER
-from app.frontend import api_client
-from app.frontend.models import chart_model, user_model
+from app.frontend.models import chart_model, consult_model, user_model
 from app.frontend.models.chart_model import ChartData, TransitData, TransitWindowResult
 from app.frontend.models.user_model import UserDetail
 from app.frontend.services import llm_client
@@ -266,7 +265,7 @@ class ConsultView(QWidget):
         self._ai_settings_worker.error.connect(lambda _: None)
         self._ai_settings_worker.start()
 
-        self._history_worker = ApiWorker(api_client.get_chat_history, user_id)
+        self._history_worker = ApiWorker(consult_model.load_chat_history, user_id)
         self._history_worker.result.connect(self._on_chat_history_loaded)
         self._history_worker.error.connect(lambda _: None)
         self._history_worker.start()
@@ -379,41 +378,37 @@ class ConsultView(QWidget):
         self._longer_scroll.set_placeholder("Loading…")
 
         # Store workers as instance vars to prevent garbage collection before signals fire
-        self._today_cache_worker = ApiWorker(api_client.get_consult_cache, self._user_id, "today")
+        self._today_cache_worker = ApiWorker(
+            consult_model.get_cached_reading, self._user_id, "today"
+        )
         self._today_cache_worker.result.connect(self._on_today_cache)
         self._today_cache_worker.error.connect(lambda _: self._start_today_llm())
         self._today_cache_worker.start()
 
         self._longer_cache_worker = ApiWorker(
-            api_client.get_consult_cache, self._user_id, "longer_term"
+            consult_model.get_cached_reading, self._user_id, "longer_term"
         )
         self._longer_cache_worker.result.connect(self._on_longer_cache)
         self._longer_cache_worker.error.connect(lambda _: self._start_longer_llm())
         self._longer_cache_worker.start()
 
-    def _on_today_cache(self, result):
-        if result:
-            self._on_today_result(result["content"])
+    def _on_today_cache(self, reading: consult_model.CachedReading | None):
+        if reading is not None:
+            self._on_today_result(reading.content)
         else:
             self._start_today_llm()
 
-    def _on_longer_cache(self, result):
-        if result:
-            self._set_longer_generated_date(result.get("cached_at"))
-            self._on_longer_result(result["content"])
+    def _on_longer_cache(self, reading: consult_model.CachedReading | None):
+        if reading is not None:
+            self._set_longer_generated_date(reading.cached_at)
+            self._on_longer_result(reading.content)
         else:
             self._start_longer_llm()
 
-    def _set_longer_generated_date(self, cached_at_iso: str | None = None):
-        if cached_at_iso:
-            try:
-                # Stored as naive UTC; show it in local time, like a fresh one.
-                dt = datetime.fromisoformat(cached_at_iso).replace(tzinfo=timezone.utc)
-                label = dt.astimezone().strftime("Generated %-d %b %Y")
-            except Exception:
-                label = f"Generated {cached_at_iso[:10]}"
-        else:
-            label = datetime.now().strftime("Generated %-d %b %Y")
+    def _set_longer_generated_date(self, generated_at: datetime | None = None):
+        """Label the reading with its date in local time (now, for a fresh one)."""
+        when = generated_at.astimezone() if generated_at else datetime.now()
+        label = when.strftime("Generated %-d %b %Y")
         self._longer_generated_label.setText(label)
         self._longer_generated_label.setVisible(True)
 
@@ -465,7 +460,7 @@ class ConsultView(QWidget):
     def _on_today_stream_done(self):
         if self._today_accumulated:  # only save if we got content (not an error)
             self._fire_and_forget(
-                api_client.set_consult_cache, self._user_id, "today", self._today_accumulated
+                consult_model.save_reading, self._user_id, "today", self._today_accumulated
             )
             self._on_today_result(self._today_accumulated)
 
@@ -473,7 +468,10 @@ class ConsultView(QWidget):
         if self._longer_accumulated:
             self._set_longer_generated_date(None)
             self._fire_and_forget(
-                api_client.set_consult_cache, self._user_id, "longer_term", self._longer_accumulated
+                consult_model.save_reading,
+                self._user_id,
+                "longer_term",
+                self._longer_accumulated,
             )
             self._on_longer_result(self._longer_accumulated)
 
@@ -525,11 +523,11 @@ class ConsultView(QWidget):
 
     # ── Chat ──────────────────────────────────────────────────────────────────
 
-    def _on_chat_history_loaded(self, history: list):
+    def _on_chat_history_loaded(self, history: list[dict[str, str]]):
         """Render persisted messages and seed the in-memory history on page load."""
         if not history:
             return
-        self._chat_history = [{"role": m["role"], "content": m["content"]} for m in history]
+        self._chat_history = history
         for m in self._chat_history:
             self._append_chat_bubble(m["content"], role=m["role"])
 
@@ -630,9 +628,11 @@ class ConsultView(QWidget):
                 bubble.setText(reply)  # replace any mid-sentence cutoff with the clean version
             self._chat_history.append({"role": "assistant", "content": reply})
             self._fire_and_forget(
-                api_client.append_chat_message, self._user_id, "user", self._pending_user_msg
+                consult_model.save_chat_message, self._user_id, "user", self._pending_user_msg
             )
-            self._fire_and_forget(api_client.append_chat_message, self._user_id, "assistant", reply)
+            self._fire_and_forget(
+                consult_model.save_chat_message, self._user_id, "assistant", reply
+            )
         elif bubble is not None:
             # Stream ended with no content and no error handled below — drop the
             # empty bubble and the unanswered user turn.
@@ -671,7 +671,7 @@ class ConsultView(QWidget):
             return
         self._chat_history = []
         self._clear_chat_bubbles()
-        self._fire_and_forget(api_client.clear_chat_history, self._user_id)
+        self._fire_and_forget(consult_model.clear_chat_history, self._user_id)
 
     def _clear_chat_bubbles(self):
         """Remove every message bubble, leaving the trailing stretch in place."""
