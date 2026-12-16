@@ -39,8 +39,11 @@ ASPECTS = [
 
 ANGLE_NAMES = {"ASC", "DSC", "MC", "IC"}
 
-EPHEMERIS_MIN_YEAR = 1900
-EPHEMERIS_MAX_YEAR = 2053
+# de421.bsp covers 1899-07-29 through 2053-10-09. The supported range sits a
+# little inside that, because positions are also sampled a day ahead (for
+# speed/retrograde) and window scans step a day past their bounds.
+EPHEMERIS_START = datetime(1900, 1, 1, tzinfo=timezone.utc)  # inclusive
+EPHEMERIS_END   = datetime(2053, 10, 1, tzinfo=timezone.utc)  # exclusive
 
 # Lahiri ayanamsa at J2000.0 and its annual rate (degrees)
 _LAHIRI_J2000 = 23.853105
@@ -229,10 +232,10 @@ def compute_planet_positions(dt_utc: datetime, zodiac_system: str) -> dict:
     if dt_utc.tzinfo is None:
         dt_utc = dt_utc.replace(tzinfo=timezone.utc)
 
-    if not (EPHEMERIS_MIN_YEAR <= dt_utc.year <= EPHEMERIS_MAX_YEAR):
+    if not (EPHEMERIS_START <= dt_utc < EPHEMERIS_END):
         raise ValueError(
             f"Date {dt_utc.date()} is outside the supported range "
-            f"({EPHEMERIS_MIN_YEAR}–{EPHEMERIS_MAX_YEAR}). "
+            f"({EPHEMERIS_START.date()} to {(EPHEMERIS_END - timedelta(days=1)).date()}). "
             f"A larger ephemeris (de441.bsp) would be required for dates outside this range."
         )
 
@@ -501,8 +504,8 @@ def compute_transit_windows(
     """
     center     = (center_dt or datetime.now(timezone.utc)).replace(tzinfo=timezone.utc)
     half       = timedelta(days=window_months * 30)
-    scan_start = max(center - half, datetime(EPHEMERIS_MIN_YEAR, 1, 2, tzinfo=timezone.utc))
-    scan_end   = min(center + half, datetime(EPHEMERIS_MAX_YEAR, 12, 30, tzinfo=timezone.utc))
+    scan_start = max(center - half, EPHEMERIS_START + timedelta(days=1))
+    scan_end   = min(center + half, EPHEMERIS_END - timedelta(days=1))
     day_lons, dates = _scan_daily_longitudes(zodiac_system, scan_start, scan_end)
     return _build_transit_windows(day_lons, dates, natal_positions)
 
@@ -518,7 +521,7 @@ def compute_sky_windows(
     """
     center     = (center_dt or datetime.now(timezone.utc)).replace(tzinfo=timezone.utc)
     half       = timedelta(days=window_months * 30)
-    scan_start = max(center - half, datetime(EPHEMERIS_MIN_YEAR, 1, 2, tzinfo=timezone.utc))
-    scan_end   = min(center + half, datetime(EPHEMERIS_MAX_YEAR, 12, 30, tzinfo=timezone.utc))
+    scan_start = max(center - half, EPHEMERIS_START + timedelta(days=1))
+    scan_end   = min(center + half, EPHEMERIS_END - timedelta(days=1))
     day_lons, dates = _scan_daily_longitudes(zodiac_system, scan_start, scan_end)
     return _build_sky_windows(day_lons, dates)

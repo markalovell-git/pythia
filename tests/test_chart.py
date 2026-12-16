@@ -1,5 +1,7 @@
 from datetime import datetime, timezone, timedelta
 from unittest.mock import patch
+import pytest
+from app.astrology import chart
 
 from app.astrology.chart import compute_sky_aspects, _group_indices_to_windows, _build_transit_windows, _build_sky_windows
 
@@ -522,3 +524,30 @@ def test_sky_windows_empty_result(client, created_user):
         response = client.get(f"/api/sky_windows/{created_user}")
     assert response.status_code == 200
     assert response.json()["windows"] == []
+
+
+# ── Ephemeris range edges ──────────────────────────────────────────────────────
+# de421 ends 2053-10-09; a year-only guard used to admit late-2053 dates, which
+# then failed inside Skyfield with EphemerisRangeError (an HTTP 500).
+
+@pytest.mark.parametrize("dt", [
+    chart.EPHEMERIS_START,
+    chart.EPHEMERIS_END - timedelta(seconds=1),
+])
+def test_positions_computed_at_both_edges_of_supported_range(dt):
+    assert "Sun" in chart.compute_planet_positions(dt, "tropical")
+
+
+@pytest.mark.parametrize("dt", [
+    chart.EPHEMERIS_START - timedelta(seconds=1),
+    chart.EPHEMERIS_END,
+    datetime(2053, 12, 1, tzinfo=timezone.utc),
+])
+def test_positions_outside_supported_range_raise_value_error(dt):
+    with pytest.raises(ValueError, match="outside the supported range"):
+        chart.compute_planet_positions(dt, "tropical")
+
+
+def test_sky_windows_near_range_end_stay_inside_ephemeris():
+    center = datetime(2053, 9, 1, tzinfo=timezone.utc)
+    assert isinstance(chart.compute_sky_windows("tropical", center), list)
