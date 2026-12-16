@@ -1,10 +1,9 @@
 import os as _os
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 
 import sqlcipher3
 from sqlalchemy import (
     JSON,
-    Column,
     Date,
     DateTime,
     Float,
@@ -14,7 +13,7 @@ from sqlalchemy import (
     create_engine,
     text,
 )
-from sqlalchemy.orm import declarative_base, relationship, sessionmaker
+from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship, sessionmaker
 from sqlalchemy.pool import QueuePool
 
 from app.common import paths, secrets
@@ -65,109 +64,123 @@ def _connect():
 engine = create_engine("sqlite://", module=sqlcipher3, creator=_connect, poolclass=QueuePool)
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
-Base = declarative_base()
+
+class Base(DeclarativeBase):
+    pass
 
 
 class UserData(Base):
     __tablename__ = "user_data"
 
-    user_id = Column(String, primary_key=True, index=True)
-    username = Column(String, nullable=False, unique=True, index=True)
-    name = Column(String, nullable=False)
-    birth_datetime = Column(DateTime, nullable=False)
-    birth_timezone = Column(String, nullable=False)
-    birth_location = Column(String, nullable=False)
-    birth_lat = Column(Float, nullable=False)
-    birth_lon = Column(Float, nullable=False)
+    user_id: Mapped[str] = mapped_column(String, primary_key=True, index=True)
+    username: Mapped[str] = mapped_column(String, nullable=False, unique=True, index=True)
+    name: Mapped[str] = mapped_column(String, nullable=False)
+    birth_datetime: Mapped[datetime] = mapped_column(DateTime, nullable=False)
+    birth_timezone: Mapped[str] = mapped_column(String, nullable=False)
+    birth_location: Mapped[str] = mapped_column(String, nullable=False)
+    birth_lat: Mapped[float] = mapped_column(Float, nullable=False)
+    birth_lon: Mapped[float] = mapped_column(Float, nullable=False)
 
-    settings = relationship(
-        "UserSettings", back_populates="user", uselist=False, cascade="all, delete-orphan"
+    settings: Mapped["UserSettings"] = relationship(
+        back_populates="user", uselist=False, cascade="all, delete-orphan"
     )
-    natal_chart = relationship(
-        "NatalChart", back_populates="user", uselist=False, cascade="all, delete-orphan"
+    natal_chart: Mapped["NatalChart | None"] = relationship(
+        back_populates="user", uselist=False, cascade="all, delete-orphan"
     )
 
 
 class UserSettings(Base):
     __tablename__ = "user_settings"
 
-    user_id = Column(String, ForeignKey("user_data.user_id"), primary_key=True)
-    zodiac_system = Column(String, nullable=False)
-    house_system = Column(String, nullable=False, default=DEFAULT_HOUSE_SYSTEM)
-    ai_provider = Column(String, nullable=False, default=DEFAULT_AI_PROVIDER)
-    anthropic_key = Column(String, nullable=True)
-    openai_key = Column(String, nullable=True)
-    anthropic_model = Column(String, nullable=False, default=DEFAULT_ANTHROPIC_MODEL)
-    openai_model = Column(String, nullable=False, default=DEFAULT_OPENAI_MODEL)
-    ollama_url = Column(String, nullable=False, default=DEFAULT_OLLAMA_URL)
-    ollama_model = Column(String, nullable=False, default=DEFAULT_OLLAMA_MODEL)
+    user_id: Mapped[str] = mapped_column(String, ForeignKey("user_data.user_id"), primary_key=True)
+    zodiac_system: Mapped[str] = mapped_column(String, nullable=False)
+    house_system: Mapped[str] = mapped_column(String, nullable=False, default=DEFAULT_HOUSE_SYSTEM)
+    ai_provider: Mapped[str] = mapped_column(String, nullable=False, default=DEFAULT_AI_PROVIDER)
+    anthropic_key: Mapped[str | None] = mapped_column(String, nullable=True)
+    openai_key: Mapped[str | None] = mapped_column(String, nullable=True)
+    anthropic_model: Mapped[str] = mapped_column(
+        String, nullable=False, default=DEFAULT_ANTHROPIC_MODEL
+    )
+    openai_model: Mapped[str] = mapped_column(String, nullable=False, default=DEFAULT_OPENAI_MODEL)
+    ollama_url: Mapped[str] = mapped_column(String, nullable=False, default=DEFAULT_OLLAMA_URL)
+    ollama_model: Mapped[str] = mapped_column(String, nullable=False, default=DEFAULT_OLLAMA_MODEL)
 
-    user = relationship("UserData", back_populates="settings")
+    user: Mapped["UserData"] = relationship(back_populates="settings")
 
 
 class NatalChart(Base):
     __tablename__ = "natal_charts"
 
-    user_id = Column(String, ForeignKey("user_data.user_id"), primary_key=True)
-    computed_at = Column(DateTime, nullable=False)
-    positions = Column(JSON, nullable=False)
-    house_cusps = Column(JSON, nullable=True)
+    user_id: Mapped[str] = mapped_column(String, ForeignKey("user_data.user_id"), primary_key=True)
+    computed_at: Mapped[datetime] = mapped_column(DateTime, nullable=False)
+    positions: Mapped[dict] = mapped_column(JSON, nullable=False)
+    house_cusps: Mapped[list[float] | None] = mapped_column(JSON, nullable=True)
 
-    user = relationship("UserData", back_populates="natal_chart")
+    user: Mapped["UserData"] = relationship(back_populates="natal_chart")
 
 
 class ConsultCache(Base):
     __tablename__ = "consult_cache"
 
-    user_id = Column(String, ForeignKey("user_data.user_id"), primary_key=True)
-    horizon = Column(String, primary_key=True)  # "today" | "longer_term"
-    cached_at = Column(DateTime, nullable=False)
-    content = Column(String, nullable=False)
+    user_id: Mapped[str] = mapped_column(String, ForeignKey("user_data.user_id"), primary_key=True)
+    horizon: Mapped[str] = mapped_column(String, primary_key=True)  # "today" | "longer_term"
+    cached_at: Mapped[datetime] = mapped_column(DateTime, nullable=False)
+    content: Mapped[str] = mapped_column(String, nullable=False)
 
-    user = relationship("UserData")
+    user: Mapped["UserData"] = relationship()
 
 
 class ChatMessage(Base):
     __tablename__ = "chat_messages"
 
-    id = Column(Integer, primary_key=True, autoincrement=True)
-    user_id = Column(String, ForeignKey("user_data.user_id"), index=True, nullable=False)
-    role = Column(String, nullable=False)  # "user" | "assistant"
-    content = Column(String, nullable=False)
-    created_at = Column(DateTime, nullable=False)
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    user_id: Mapped[str] = mapped_column(
+        String, ForeignKey("user_data.user_id"), index=True, nullable=False
+    )
+    role: Mapped[str] = mapped_column(String, nullable=False)  # "user" | "assistant"
+    content: Mapped[str] = mapped_column(String, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime, nullable=False)
 
-    user = relationship("UserData")
+    user: Mapped["UserData"] = relationship()
 
 
 class Location(Base):
     __tablename__ = "locations"
 
-    location_id = Column(String, primary_key=True, index=True)
-    name = Column(String, nullable=False, unique=True, index=True)
+    location_id: Mapped[str] = mapped_column(String, primary_key=True, index=True)
+    name: Mapped[str] = mapped_column(String, nullable=False, unique=True, index=True)
     # Nullable: locations can be saved name-only (e.g. XML import) and
     # geocoded later when a chart needs coordinates.
-    latitude = Column(Float, nullable=True)
-    longitude = Column(Float, nullable=True)
-    timezone = Column(String, nullable=True)
+    latitude: Mapped[float | None] = mapped_column(Float, nullable=True)
+    longitude: Mapped[float | None] = mapped_column(Float, nullable=True)
+    timezone: Mapped[str | None] = mapped_column(String, nullable=True)
 
 
 class DiaryEntry(Base):
     __tablename__ = "diary_entries"
 
-    entry_id = Column(String, primary_key=True, index=True)
-    user_id = Column(String, ForeignKey("user_data.user_id"), nullable=False, index=True)
-    entry_date = Column(Date, nullable=False)
-    content = Column(String, nullable=False)
-    created_at = Column(DateTime, nullable=False)
-    updated_at = Column(DateTime, nullable=False)
-    title = Column(String, nullable=True)
-    visual_cues = Column(String, nullable=True)
-    categories = Column(String, nullable=True)  # pipe-delimited slugs: "|a|b|"
-    entry_time = Column(String, nullable=True)  # free text; legacy data has e.g. "2h"
-    location_id = Column(String, ForeignKey("locations.location_id"), nullable=True)
-    destination_id = Column(String, ForeignKey("locations.location_id"), nullable=True)
-    segment_start = Column(Integer, nullable=True, default=0)
-    segment_color = Column(String, nullable=True)  # "R,G,B"
+    entry_id: Mapped[str] = mapped_column(String, primary_key=True, index=True)
+    user_id: Mapped[str] = mapped_column(
+        String, ForeignKey("user_data.user_id"), nullable=False, index=True
+    )
+    entry_date: Mapped[date] = mapped_column(Date, nullable=False)
+    content: Mapped[str] = mapped_column(String, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime, nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(DateTime, nullable=False)
+    title: Mapped[str | None] = mapped_column(String, nullable=True)
+    visual_cues: Mapped[str | None] = mapped_column(String, nullable=True)
+    # pipe-delimited slugs: "|a|b|"
+    categories: Mapped[str | None] = mapped_column(String, nullable=True)
+    # free text; legacy data has e.g. "2h"
+    entry_time: Mapped[str | None] = mapped_column(String, nullable=True)
+    location_id: Mapped[str | None] = mapped_column(
+        String, ForeignKey("locations.location_id"), nullable=True
+    )
+    destination_id: Mapped[str | None] = mapped_column(
+        String, ForeignKey("locations.location_id"), nullable=True
+    )
+    segment_start: Mapped[int | None] = mapped_column(Integer, nullable=True, default=0)
+    segment_color: Mapped[str | None] = mapped_column(String, nullable=True)  # "R,G,B"
 
 
 def init_db() -> None:

@@ -226,7 +226,7 @@ def _assign_radii(
                 j += 1
             else:
                 break
-        offsets = []
+        offsets: list[float] = []
         for k in range(len(cluster)):
             if k == 0:
                 offsets.append(0)
@@ -722,6 +722,7 @@ class ZodiacWheel(QWidget):
 
     def _paint_house_band(self, painter: QPainter, g: _Geometry, st: _PaintState):
         cusps = self._house_cusps
+        assert cusps is not None  # only painted when st.houses_on, which requires cusps
         house_outer_rect = QRectF(
             g.cx - g.radius_house_outer,
             g.cy - g.radius_house_outer,
@@ -980,6 +981,7 @@ class ZodiacWheel(QWidget):
             painter.drawLine(QPointF(x1, y1), QPointF(x2, y2))
 
     def _paint_natal_planets(self, painter: QPainter, g: _Geometry, st: _PaintState):
+        assert self._chart is not None  # paintEvent only calls this with a chart
         natal_zone = g.radius_zodiac_inner - g.radius_inner
         planet_positions_only = {
             name: pos for name, pos in self._chart.positions.items() if name not in ANGLE_NAMES
@@ -1056,6 +1058,7 @@ class ZodiacWheel(QWidget):
                 self._draw_lock_badge(painter, gx, gy, ring_r, half * 6, g.scale)
 
     def _paint_transit_planets(self, painter: QPainter, g: _Geometry, st: _PaintState):
+        assert self._transits is not None  # paintEvent only calls this with transits
         transit_zone = g.radius_cosmos - g.radius_zodiac_outer
         radius_transit_mid = (g.radius_zodiac_outer + g.radius_cosmos) / 2
         transit_radii = _assign_radii(

@@ -27,6 +27,12 @@ def _table_cell(text: str, color: str | None = None) -> QTableWidgetItem:
     return item
 
 
+def _header(table: QTableWidget) -> QHeaderView:
+    header = table.horizontalHeader()
+    assert header is not None  # QTableWidget always has one
+    return header
+
+
 class TransitView(QWidget):
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -86,7 +92,7 @@ class TransitView(QWidget):
             ]
         )
         self.table.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
-        self.table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
+        _header(self.table).setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
         layout.addWidget(self.table)
 
         self.status_label = QLabel("")
@@ -107,7 +113,7 @@ class TransitView(QWidget):
             ]
         )
         self.sky_table.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
-        self.sky_table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
+        _header(self.sky_table).setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
         layout.addWidget(self.sky_table)
 
         self.sky_status_label = QLabel("")

@@ -1,3 +1,5 @@
+import pytest
+
 from app.frontend.models import chart_model
 
 _RAW_CHART = {
@@ -251,3 +253,15 @@ def test_natal_aspects_skip_pairs_that_are_opposite_by_definition():
         ("South Node", "ASC", "square"),
         ("South Node", "DSC", "square"),
     }
+
+
+def test_ai_settings_missing_is_a_clear_error(mock_api):
+    mock_api["get_user_settings"].return_value = None
+    with pytest.raises(RuntimeError, match="No settings found for user u1"):
+        chart_model.get_ai_settings("u1")
+
+
+def test_calculate_chart_unreadable_afterwards_is_a_clear_error(mock_api):
+    mock_api["get_natal_chart"].return_value = None
+    with pytest.raises(RuntimeError, match="could not be read back"):
+        chart_model.calculate_chart("u1")

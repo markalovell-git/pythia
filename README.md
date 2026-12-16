@@ -69,6 +69,7 @@ Lint (unused code, import order, likely bugs) and formatting:
 ```
 uv run ruff check .          # add --fix to sort imports automatically
 uv run ruff format .         # CI fails on unformatted code
+uv run mypy                  # type check app/ (settings in pyproject.toml)
 ```
 
 CI runs both on every push to `main` (and before every release).

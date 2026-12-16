@@ -87,6 +87,8 @@ def load_chart(user_id: str) -> ChartData | None:
 def calculate_chart(user_id: str) -> ChartData:
     api_client.calculate_natal_chart(user_id)
     raw = api_client.get_natal_chart(user_id)
+    if not raw:  # only if the user was deleted in between
+        raise RuntimeError("Chart was calculated but could not be read back")
     return _parse_chart(raw)
 
 
@@ -220,6 +222,8 @@ def set_house_system(user_id: str, house_system: str) -> None:
 
 def get_ai_settings(user_id: str) -> dict:
     raw = api_client.get_user_settings(user_id)
+    if raw is None:
+        raise RuntimeError(f"No settings found for user {user_id}")
     return {
         "ai_provider": raw.get("ai_provider"),
         "anthropic_key": raw.get("anthropic_key"),

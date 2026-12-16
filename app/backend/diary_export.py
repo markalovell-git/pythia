@@ -32,8 +32,8 @@ def _event(entry: DiaryEntry, location_names: dict[str, str]) -> str:
         + _element("category", entry.categories)
         + _element("date", f"{d.day} {_MONTHS[d.month - 1]} {d.year}")
         + _element("time", entry.entry_time)
-        + _element("location", location_names.get(entry.location_id))
-        + _element("destination", location_names.get(entry.destination_id))
+        + _element("location", location_names.get(entry.location_id or ""))
+        + _element("destination", location_names.get(entry.destination_id or ""))
         + _element("title", entry.title)
         # Always present, even when empty, as every entry in the format has one.
         + (_element("description", entry.content) or "<vt:description></vt:description>\n")

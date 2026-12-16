@@ -1,3 +1,5 @@
+from typing import Any
+
 import httpx
 
 from app.common.config import BACKEND_HOST, BACKEND_PORT
@@ -10,7 +12,7 @@ _HEALTH_TIMEOUT = 1.0  # shorter fast-fail timeout for the health check
 _IMPORT_TIMEOUT = 60.0  # a diary import writes every entry in one transaction
 
 
-def _get(path: str, **params) -> dict | list | None:
+def _get(path: str, **params) -> Any:  # parsed JSON, or None on 404
     try:
         r = httpx.get(f"{BASE_URL}{path}", params=params, timeout=_TIMEOUT)
         r.raise_for_status()
@@ -21,19 +23,19 @@ def _get(path: str, **params) -> dict | list | None:
         raise
 
 
-def _post(path: str, json: dict | None = None, timeout: float = _TIMEOUT) -> dict:
+def _post(path: str, json: dict | None = None, timeout: float = _TIMEOUT) -> Any:
     r = httpx.post(f"{BASE_URL}{path}", json=json, timeout=timeout)
     r.raise_for_status()
     return r.json()
 
 
-def _put(path: str, json: dict) -> dict:
+def _put(path: str, json: dict) -> Any:
     r = httpx.put(f"{BASE_URL}{path}", json=json, timeout=_TIMEOUT)
     r.raise_for_status()
     return r.json()
 
 
-def _delete(path: str) -> dict:
+def _delete(path: str) -> Any:
     r = httpx.delete(f"{BASE_URL}{path}", timeout=_TIMEOUT)
     r.raise_for_status()
     return r.json()

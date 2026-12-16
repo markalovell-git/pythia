@@ -10438,7 +10438,8 @@ TRANSIT_TO_NATAL: dict[tuple[str, str, str], str] = {
 
 
 def natal_aspect_text(p1: str, p2: str, aspect: str) -> str:
-    return NATAL_ASPECT.get((*sorted([p1, p2]), aspect), "")
+    a, b = sorted([p1, p2])
+    return NATAL_ASPECT.get((a, b, aspect), "")
 
 
 def planet_in_sign_text(planet: str, sign: str) -> str:
@@ -10454,7 +10455,8 @@ def transit_in_sign_text(planet: str, sign: str) -> str:
 
 
 def sky_aspect_text(p1: str, p2: str, aspect: str) -> str:
-    return SKY_ASPECT.get((*sorted([p1, p2]), aspect), "")
+    a, b = sorted([p1, p2])
+    return SKY_ASPECT.get((a, b, aspect), "")
 
 
 def transit_to_natal_text(transit_planet: str, natal_planet: str, aspect: str) -> str:

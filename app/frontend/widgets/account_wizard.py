@@ -1,5 +1,6 @@
 from PyQt6.QtCore import QDate, QTime
 from PyQt6.QtWidgets import (
+    QAbstractButton,
     QButtonGroup,
     QCalendarWidget,
     QFormLayout,
@@ -27,6 +28,13 @@ from app.frontend.models import user_model
 from app.frontend.workers.api_worker import ApiWorker
 
 log = get_logger(__name__)
+
+
+def _wizard(page: QWizardPage) -> "AccountWizard":
+    """The page's AccountWizard (pages are only ever added to one)."""
+    w = page.wizard()
+    assert isinstance(w, AccountWizard)
+    return w
 
 
 class _BasicInfoPage(QWizardPage):
@@ -227,12 +235,12 @@ class _HouseSystemPage(QWizardPage):
         self._refresh_error()
 
     def _refresh_error(self):
-        lat = self.wizard()._location_page._lat
+        lat = _wizard(self)._location_page._lat
         self._error_label.setText(placidus_latitude_error(self.selected(), lat) or "")
         self.completeChanged.emit()
 
     def isComplete(self) -> bool:
-        lat = self.wizard()._location_page._lat
+        lat = _wizard(self)._location_page._lat
         return placidus_latitude_error(self.selected(), lat) is None
 
 
@@ -245,7 +253,7 @@ class _ReviewPage(QWizardPage):
         QVBoxLayout(self).addWidget(self.summary)
 
     def initializePage(self):
-        w = self.wizard()
+        w = _wizard(self)
         hs = w._house_page.selected()
         hs_label = HOUSE_SYSTEM_LABELS[hs]
         self.summary.setText(
@@ -297,13 +305,18 @@ class AccountWizard(QWizard):
             "birth_lon": self._location_page._lon,
             "house_system": self._house_page.selected(),
         }
-        btn = self.button(QWizard.WizardButton.FinishButton)
+        btn = self._finish_button()
         btn.setEnabled(False)
         btn.setText("Creating…")
         self._create_worker = ApiWorker(self._create_profile, payload)
         self._create_worker.result.connect(self._on_create_success)
         self._create_worker.error.connect(self._on_create_error)
         self._create_worker.start()
+
+    def _finish_button(self) -> QAbstractButton:
+        btn = self.button(QWizard.WizardButton.FinishButton)
+        assert btn is not None  # every QWizard has one
+        return btn
 
     def _create_profile(self, payload: dict) -> str:
         # On a retry after the chart step failed, the profile already exists:
@@ -336,7 +349,7 @@ class AccountWizard(QWizard):
 
     def _on_create_error(self, msg: str):
         log.error("wizard create failed: %s", msg)
-        btn = self.button(QWizard.WizardButton.FinishButton)
+        btn = self._finish_button()
         btn.setEnabled(True)
         btn.setText("Finish")
         QMessageBox.critical(self, "Error", f"Could not create profile:\n{msg}")

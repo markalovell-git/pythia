@@ -67,8 +67,10 @@ class _TransitList(QListWidget):
     def __init__(self, parent=None):
         super().__init__(parent)
         self.setMouseTracking(True)
-        self.viewport().setMouseTracking(True)
-        self.viewport().installEventFilter(self)
+        viewport = self.viewport()
+        assert viewport is not None  # a list widget always has one
+        viewport.setMouseTracking(True)
+        viewport.installEventFilter(self)
         self.setFocusPolicy(Qt.FocusPolicy.NoFocus)
         self.setSelectionMode(QListWidget.SelectionMode.NoSelection)
         self.setStyleSheet("""
@@ -91,7 +93,7 @@ class _TransitList(QListWidget):
                 name = (item.data(Qt.ItemDataRole.UserRole) or "") if item else ""
                 if name != self._hovered_name:
                     self._hovered_name = name
-                    if name:
+                    if name and item is not None:
                         self.transit_entered.emit(name)
                         detail = item.data(_DETAIL_ROLE)
                         if detail:
@@ -227,12 +229,15 @@ class ChartView(QWidget):
         self.table.setHorizontalHeaderLabels(["Natal Planet", "Sign", "Degree"])
         self.table.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
         self.table.setSelectionBehavior(QTableWidget.SelectionBehavior.SelectRows)
-        self.table.verticalHeader().setVisible(False)
+        vheader = self.table.verticalHeader()
+        hheader = self.table.horizontalHeader()
+        assert vheader is not None and hheader is not None  # QTableWidget always has both
+        vheader.setVisible(False)
         self.table.setShowGrid(False)
         self.table.setAlternatingRowColors(True)
-        self.table.horizontalHeader().setSectionResizeMode(0, QHeaderView.ResizeMode.Stretch)
-        self.table.horizontalHeader().setSectionResizeMode(1, QHeaderView.ResizeMode.Stretch)
-        self.table.horizontalHeader().setSectionResizeMode(2, QHeaderView.ResizeMode.Fixed)
+        hheader.setSectionResizeMode(0, QHeaderView.ResizeMode.Stretch)
+        hheader.setSectionResizeMode(1, QHeaderView.ResizeMode.Stretch)
+        hheader.setSectionResizeMode(2, QHeaderView.ResizeMode.Fixed)
         self.table.setColumnWidth(2, TABLE_DEGREE_COL_W)
         self.table.currentCellChanged.connect(lambda row, *_: self._on_row_hover(row))
         sb_layout.addWidget(self.table)
@@ -471,7 +476,8 @@ class ChartView(QWidget):
 
     def _resize_table(self):
         row_h = self.table.rowHeight(0) if self.table.rowCount() > 0 else 24
-        header_h = self.table.horizontalHeader().height()
+        header = self.table.horizontalHeader()
+        header_h = header.height() if header is not None else 0
         self.table.setFixedHeight(row_h * self.table.rowCount() + header_h + 4)
 
     def _on_wheel_hover(self, name: str):

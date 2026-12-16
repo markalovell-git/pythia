@@ -230,6 +230,7 @@ class SettingsView(QWidget):
 
     def _on_house_failed(self, previous: str, new_value: str, msg: str):
         self.save_house_btn.setEnabled(True)
+        assert self._user_id is not None  # set by load() before any save
         chart_model.set_house_system(self._user_id, previous)
         idx = self.house_combo.findData(previous)
         if idx >= 0:
@@ -258,14 +259,12 @@ class SettingsView(QWidget):
         self._current_provider = provider
         is_ollama = provider == "ollama"
         # Show/hide relevant rows (model row applies to every provider)
-        for i in range(self._key_row.count()):
-            w = self._key_row.itemAt(i).widget()
-            if w:
-                w.setVisible(not is_ollama)
-        for i in range(self._url_row.count()):
-            w = self._url_row.itemAt(i).widget()
-            if w:
-                w.setVisible(is_ollama)
+        for row, visible in ((self._key_row, not is_ollama), (self._url_row, is_ollama)):
+            for i in range(row.count()):
+                item = row.itemAt(i)
+                w = item.widget() if item is not None else None
+                if w:
+                    w.setVisible(visible)
         # Swap the key/model fields over to the new provider's values
         if provider == "anthropic":
             self.ai_key_edit.setText(self._ai.get("anthropic_key") or "")
@@ -300,5 +299,6 @@ class SettingsView(QWidget):
             QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.Cancel,
         )
         if reply == QMessageBox.StandardButton.Yes:
+            assert self._user_id is not None  # set by load()
             user_model.delete_user(self._user_id)
             self.user_deleted.emit()

@@ -43,7 +43,9 @@ class LocationPicker(QWidget):
         self.combo = QComboBox()
         self.combo.setEditable(True)
         self.combo.setInsertPolicy(QComboBox.InsertPolicy.NoInsert)
-        self.combo.lineEdit().setPlaceholderText(placeholder)
+        line_edit = self.combo.lineEdit()
+        assert line_edit is not None  # editable combos have one
+        line_edit.setPlaceholderText(placeholder)
         self.combo.setCurrentIndex(-1)
         self.combo.activated.connect(self._on_picked)
         self.combo.editTextChanged.connect(self._on_text_edited)

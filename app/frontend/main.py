@@ -52,7 +52,7 @@ def _maybe_update():
     except Exception as e:
         log.warning("Update check failed: %s", e)
         return
-    if not behind:
+    if not behind or release is None:
         return
 
     resp = QMessageBox.question(

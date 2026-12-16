@@ -33,6 +33,7 @@ include = ["app*"]
 
 [dependency-groups]
 dev = [
+    "mypy>=2.5.0",
     "pyinstaller>=6.10",
     "pytest>=8.4.2",
     "pytest-qt>=4.4.0",
@@ -65,3 +66,14 @@ extend-immutable-calls = ["fastapi.Depends", "fastapi.Query"]
 
 [tool.ruff.lint.isort]
 known-first-party = ["app", "tests"]
+
+[tool.mypy]
+files = ["app"]
+check_untyped_defs = true     # most of the code has no annotations yet; check it anyway
+warn_unused_ignores = true
+warn_redundant_casts = true
+
+# Libraries that ship without type information.
+[[tool.mypy.overrides]]
+module = ["skyfield.*", "sqlcipher3"]
+ignore_missing_imports = true

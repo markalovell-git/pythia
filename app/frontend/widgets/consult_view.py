@@ -11,6 +11,7 @@ from PyQt6.QtWidgets import (
     QMessageBox,
     QPushButton,
     QScrollArea,
+    QScrollBar,
     QSplitter,
     QTextBrowser,
     QVBoxLayout,
@@ -55,6 +56,7 @@ class _ScrollLabel(QTextBrowser):
     def _apply_spacing(self):
         """Fix up block margins after setMarkdown() — Qt's inline styles override CSS."""
         doc = self.document()
+        assert doc is not None  # a QTextBrowser always has a document
         cursor = QTextCursor(doc)
         block = doc.begin()
         while block.isValid():
@@ -121,8 +123,8 @@ class ConsultView(QWidget):
         self._user_worker: ApiWorker | None = None
         self._today_cache_worker: ApiWorker | None = None
         self._longer_cache_worker: ApiWorker | None = None
-        self._today_worker: ApiWorker | None = None
-        self._longer_worker: ApiWorker | None = None
+        self._today_worker: StreamWorker | None = None
+        self._longer_worker: StreamWorker | None = None
         self._history_worker: ApiWorker | None = None
         self._chat_worker: StreamWorker | None = None
         self._chat_accumulated: str = ""
@@ -233,7 +235,7 @@ class ConsultView(QWidget):
         self._chat_scroll.setWidget(self._chat_inner)
         # rangeChanged fires once the scroll area has recomputed its extent for
         # newly added / re-wrapped content — the right moment to pin to bottom.
-        self._chat_scroll.verticalScrollBar().rangeChanged.connect(self._on_chat_range_changed)
+        self._chat_scrollbar().rangeChanged.connect(self._on_chat_range_changed)
         chat_layout.addWidget(self._chat_scroll)
 
         input_row = QHBoxLayout()
@@ -415,12 +417,17 @@ class ConsultView(QWidget):
         self._longer_generated_label.setText(label)
         self._longer_generated_label.setVisible(True)
 
+    def _reading_payload(self, horizon: str) -> str:
+        # Readings only start once _try_generate has seen all of these load.
+        assert self._user is not None and self._natal is not None and self._transits is not None
+        return llm_client.build_consult_payload(
+            self._user, self._natal, self._transits, self._windows or [], horizon
+        )
+
     def _start_today_llm(self):
         self._today_scroll.start_thinking()
         self._today_accumulated = ""
-        payload = llm_client.build_consult_payload(
-            self._user, self._natal, self._transits, self._windows or [], "today"
-        )
+        payload = self._reading_payload("today")
         w = StreamWorker(
             self._ai_settings,
             llm_client.DAILY_SYSTEM_PROMPT,
@@ -435,9 +442,7 @@ class ConsultView(QWidget):
     def _start_longer_llm(self):
         self._longer_scroll.start_thinking()
         self._longer_accumulated = ""
-        payload = llm_client.build_consult_payload(
-            self._user, self._natal, self._transits, self._windows or [], "longer_term"
-        )
+        payload = self._reading_payload("longer_term")
         w = StreamWorker(
             self._ai_settings,
             llm_client.LONGVIEW_SYSTEM_PROMPT,
@@ -600,13 +605,18 @@ class ConsultView(QWidget):
         # gets its true height once resized to the viewport, which fires
         # rangeChanged after this returns — _on_chat_range_changed catches that.
         self._chat_pending_scroll = True
-        sb = self._chat_scroll.verticalScrollBar()
+        sb = self._chat_scrollbar()
         sb.setValue(sb.maximum())
 
     def _on_chat_range_changed(self, _minimum: int, maximum: int):
         if self._chat_pending_scroll:
             self._chat_pending_scroll = False
-            self._chat_scroll.verticalScrollBar().setValue(maximum)
+            self._chat_scrollbar().setValue(maximum)
+
+    def _chat_scrollbar(self) -> QScrollBar:
+        sb = self._chat_scroll.verticalScrollBar()
+        assert sb is not None  # a QScrollArea always has one
+        return sb
 
     def _on_chat_stream_done(self):
         self._chat_think_timer.stop()
@@ -666,7 +676,8 @@ class ConsultView(QWidget):
     def _clear_chat_bubbles(self):
         """Remove every message bubble, leaving the trailing stretch in place."""
         for i in reversed(range(self._chat_inner_layout.count())):
-            w = self._chat_inner_layout.itemAt(i).widget()
+            item = self._chat_inner_layout.itemAt(i)
+            w = item.widget() if item is not None else None
             if w is not None:
                 w.setParent(None)
                 w.deleteLater()
