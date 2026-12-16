@@ -1,6 +1,7 @@
 from PyQt6.QtCore import QThread, pyqtSignal
 
 from app.common.constants import (
+    DEFAULT_AI_PROVIDER,
     DEFAULT_ANTHROPIC_MODEL,
     DEFAULT_OLLAMA_MODEL,
     DEFAULT_OLLAMA_URL,
@@ -48,7 +49,7 @@ class StreamWorker(QThread):
                 pass
 
     def run(self):
-        provider = self._ai_settings.get("ai_provider", "ollama")
+        provider = self._ai_settings.get("ai_provider", DEFAULT_AI_PROVIDER)
         key = (
             self._ai_settings.get("anthropic_key")
             if provider == "anthropic"

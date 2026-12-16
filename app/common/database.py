@@ -20,7 +20,9 @@ from sqlalchemy.pool import QueuePool
 
 from app.common import paths, secrets
 from app.common.constants import (
+    DEFAULT_AI_PROVIDER,
     DEFAULT_ANTHROPIC_MODEL,
+    DEFAULT_HOUSE_SYSTEM,
     DEFAULT_OLLAMA_MODEL,
     DEFAULT_OLLAMA_URL,
     DEFAULT_OPENAI_MODEL,
@@ -91,8 +93,8 @@ class UserSettings(Base):
 
     user_id = Column(String, ForeignKey("user_data.user_id"), primary_key=True)
     zodiac_system = Column(String, nullable=False)
-    house_system = Column(String, nullable=False, default="placidus")
-    ai_provider = Column(String, nullable=False, default="ollama")
+    house_system = Column(String, nullable=False, default=DEFAULT_HOUSE_SYSTEM)
+    ai_provider = Column(String, nullable=False, default=DEFAULT_AI_PROVIDER)
     anthropic_key = Column(String, nullable=True)
     openai_key = Column(String, nullable=True)
     anthropic_model = Column(String, nullable=False, default=DEFAULT_ANTHROPIC_MODEL)

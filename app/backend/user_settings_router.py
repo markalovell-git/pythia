@@ -5,6 +5,7 @@ from sqlalchemy.orm import Session
 from app.backend.dependencies import get_user_or_404
 from app.common import secrets
 from app.common.constants import (
+    DEFAULT_AI_PROVIDER,
     DEFAULT_ANTHROPIC_MODEL,
     DEFAULT_OLLAMA_MODEL,
     DEFAULT_OLLAMA_URL,
@@ -45,7 +46,7 @@ def _settings_response(user_id: str, settings: UserSettings) -> dict:
         "user_id": user_id,
         "zodiac_system": settings.zodiac_system,
         "house_system": settings.house_system,
-        "ai_provider": getattr(settings, "ai_provider", "ollama"),
+        "ai_provider": getattr(settings, "ai_provider", DEFAULT_AI_PROVIDER),
         "anthropic_key": secrets.get_api_key(
             user_id, "anthropic", getattr(settings, "anthropic_key", None)
         ),

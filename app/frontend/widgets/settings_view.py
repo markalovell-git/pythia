@@ -13,17 +13,17 @@ from PyQt6.QtWidgets import (
 )
 
 from app.common.constants import (
+    AI_PROVIDER_LABELS,
     DEFAULT_ANTHROPIC_MODEL,
     DEFAULT_OLLAMA_MODEL,
     DEFAULT_OLLAMA_URL,
     DEFAULT_OPENAI_MODEL,
+    HOUSE_SYSTEM_LABELS,
     VALID_ZODIAC_SYSTEMS,
 )
 from app.frontend import desktop_integration
 from app.frontend.models import chart_model, user_model
 from app.frontend.workers.api_worker import ApiWorker
-
-_HOUSE_SYSTEM_LABELS = {"placidus": "Placidus", "whole_sign": "Whole Sign"}
 
 # Which settings field and default the shared Model box maps to, per provider
 _PROVIDER_MODEL_FIELDS = {
@@ -43,13 +43,6 @@ def _calculate_chart_detail(user_id: str) -> chart_model.ChartData:
         except Exception:
             detail = ""
         raise RuntimeError(detail or f"HTTP {e.response.status_code}") from e
-
-
-_AI_PROVIDERS = [
-    ("Ollama (local)", "ollama"),
-    ("Claude (Anthropic)", "anthropic"),
-    ("ChatGPT (OpenAI)", "openai"),
-]
 
 
 class SettingsView(QWidget):
@@ -88,8 +81,8 @@ class SettingsView(QWidget):
         house_group = QGroupBox("House System")
         house_layout = QHBoxLayout(house_group)
         self.house_combo = QComboBox()
-        for key in ("placidus", "whole_sign"):
-            self.house_combo.addItem(_HOUSE_SYSTEM_LABELS[key], userData=key)
+        for key, label in HOUSE_SYSTEM_LABELS.items():
+            self.house_combo.addItem(label, userData=key)
         self.save_house_btn = QPushButton("Save")
         self.save_house_btn.clicked.connect(self._on_save_house)
         house_layout.addWidget(QLabel("System:"))
@@ -105,7 +98,7 @@ class SettingsView(QWidget):
         provider_row = QHBoxLayout()
         provider_row.addWidget(QLabel("Provider:"))
         self.ai_provider_combo = QComboBox()
-        for label, key in _AI_PROVIDERS:
+        for key, label in AI_PROVIDER_LABELS.items():
             self.ai_provider_combo.addItem(label, userData=key)
         self.ai_provider_combo.currentIndexChanged.connect(self._on_ai_provider_changed)
         provider_row.addWidget(self.ai_provider_combo)
@@ -244,7 +237,7 @@ class SettingsView(QWidget):
         QMessageBox.warning(
             self,
             "House system unavailable",
-            f"Couldn't switch to {_HOUSE_SYSTEM_LABELS[new_value]}:\n\n{msg}",
+            f"Couldn't switch to {HOUSE_SYSTEM_LABELS[new_value]}:\n\n{msg}",
         )
 
     def _stash_provider_fields(self):

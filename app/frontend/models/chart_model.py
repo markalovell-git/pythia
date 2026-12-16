@@ -2,7 +2,7 @@ from dataclasses import dataclass
 
 from app.common.astro_utils import find_aspect, is_fixed_opposition
 from app.common.astro_utils import house_number as get_house_number  # noqa: F401 — re-exported
-from app.common.constants import ANGLE_NAMES
+from app.common.constants import ANGLE_NAMES, DEFAULT_HOUSE_SYSTEM, DEFAULT_ZODIAC_SYSTEM
 from app.frontend import api_client
 
 
@@ -21,7 +21,7 @@ class ChartData:
     positions: dict[str, PlanetPosition]
     computed_at: str
     house_cusps: list[float] | None = None
-    house_system: str = "placidus"
+    house_system: str = DEFAULT_HOUSE_SYSTEM
 
 
 @dataclass
@@ -202,7 +202,7 @@ def load_transit_positions(user_id: str) -> ChartData | None:
 
 def get_zodiac_system(user_id: str) -> str:
     raw = api_client.get_user_settings(user_id)
-    return raw["zodiac_system"] if raw else "sidereal"
+    return raw["zodiac_system"] if raw else DEFAULT_ZODIAC_SYSTEM
 
 
 def set_zodiac_system(user_id: str, zodiac_system: str) -> None:
@@ -211,7 +211,7 @@ def set_zodiac_system(user_id: str, zodiac_system: str) -> None:
 
 def get_house_system(user_id: str) -> str:
     raw = api_client.get_user_settings(user_id)
-    return raw.get("house_system", "placidus") if raw else "placidus"
+    return raw.get("house_system", DEFAULT_HOUSE_SYSTEM) if raw else DEFAULT_HOUSE_SYSTEM
 
 
 def set_house_system(user_id: str, house_system: str) -> None:
@@ -285,5 +285,5 @@ def _parse_chart(raw: dict) -> ChartData:
         },
         computed_at=raw["computed_at"],
         house_cusps=raw.get("house_cusps"),
-        house_system=raw.get("house_system", "placidus"),
+        house_system=raw.get("house_system", DEFAULT_HOUSE_SYSTEM),
     )

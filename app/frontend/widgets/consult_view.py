@@ -17,6 +17,7 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
+from app.common.constants import AI_PROVIDER_LABELS, DEFAULT_AI_PROVIDER
 from app.frontend import api_client
 from app.frontend.models import chart_model, user_model
 from app.frontend.models.chart_model import ChartData, TransitData, TransitWindowResult
@@ -704,6 +705,5 @@ class ConsultView(QWidget):
     # ── Helpers ───────────────────────────────────────────────────────────────
 
     def _update_provider_label(self):
-        provider = self._ai_settings.get("ai_provider", "ollama")
-        labels = {"ollama": "Ollama", "anthropic": "Claude", "openai": "ChatGPT"}
-        self._provider_label.setText(f"Provider: {labels.get(provider, provider)}")
+        provider = self._ai_settings.get("ai_provider", DEFAULT_AI_PROVIDER)
+        self._provider_label.setText(f"Provider: {AI_PROVIDER_LABELS.get(provider, provider)}")

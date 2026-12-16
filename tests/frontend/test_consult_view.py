@@ -136,7 +136,7 @@ def test_missing_cache_generates_and_stores_both_readings(qtbot, view, mock_api,
     stored = {c.args[1]: c.args[2] for c in mock_api["set_consult_cache"].call_args_list}
     assert stored == {"today": _text(view._today_scroll), "longer_term": _text(view._longer_scroll)}
     assert view._regen_btn.isEnabled()
-    assert view._provider_label.text() == "Provider: Ollama"
+    assert view._provider_label.text() == "Provider: Ollama (local)"
 
 
 def test_generation_waits_for_ai_settings(qtbot, view, llm, monkeypatch):
@@ -184,7 +184,7 @@ def test_regenerate_skips_the_cache_and_refetches_settings(qtbot, view, mock_api
     _wait_readings(qtbot, view)
 
     assert _text(view._longer_scroll) == "fresh."
-    assert view._provider_label.text() == "Provider: Claude"
+    assert view._provider_label.text() == "Provider: Claude (Anthropic)"
     assert {c["provider"] for c in llm.calls} == {"anthropic"}
 
 

@@ -15,7 +15,11 @@ from PyQt6.QtWidgets import (
     QWizardPage,
 )
 
-from app.common.constants import placidus_latitude_error
+from app.common.constants import (
+    HOUSE_SYSTEM_LABELS,
+    PLACIDUS_MAX_LATITUDE,
+    placidus_latitude_error,
+)
 from app.common.logging_config import get_logger
 from app.common.timezones import timezone_at
 from app.frontend import api_client
@@ -185,8 +189,8 @@ class _HouseSystemPage(QWizardPage):
         layout.addWidget(intro)
 
         self._group = QButtonGroup(self)
-        self._placidus_rb = QRadioButton("Placidus")
-        self._whole_sign_rb = QRadioButton("Whole Sign")
+        self._placidus_rb = QRadioButton(HOUSE_SYSTEM_LABELS["placidus"])
+        self._whole_sign_rb = QRadioButton(HOUSE_SYSTEM_LABELS["whole_sign"])
         self._placidus_rb.setChecked(True)
         self._group.addButton(self._placidus_rb)
         self._group.addButton(self._whole_sign_rb)
@@ -194,7 +198,7 @@ class _HouseSystemPage(QWizardPage):
         layout.addWidget(self._placidus_rb)
         placidus_desc = QLabel(
             "    Time-based division of the diurnal arcs. The standard modern Western system.\n"
-            "    Undefined above ~66.5° latitude (Arctic/Antarctic)."
+            f"    Undefined above ~{PLACIDUS_MAX_LATITUDE}° latitude (Arctic/Antarctic)."
         )
         placidus_desc.setStyleSheet("color: #888;")
         layout.addWidget(placidus_desc)
@@ -243,7 +247,7 @@ class _ReviewPage(QWizardPage):
     def initializePage(self):
         w = self.wizard()
         hs = w._house_page.selected()
-        hs_label = "Placidus" if hs == "placidus" else "Whole Sign"
+        hs_label = HOUSE_SYSTEM_LABELS[hs]
         self.summary.setText(
             f"Name: {w.field('name')}\n"
             f"Username: {w.field('username')}\n"

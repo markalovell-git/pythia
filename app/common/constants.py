@@ -5,7 +5,9 @@ ANGLE_NAMES = frozenset({"ASC", "DSC", "MC", "IC"})
 VALID_ZODIAC_SYSTEMS = {"sidereal", "tropical"}
 DEFAULT_ZODIAC_SYSTEM = "sidereal"
 
-VALID_HOUSE_SYSTEMS = {"placidus", "whole_sign"}
+# Display names, in the order the UI offers them.
+HOUSE_SYSTEM_LABELS = {"placidus": "Placidus", "whole_sign": "Whole Sign"}
+VALID_HOUSE_SYSTEMS = set(HOUSE_SYSTEM_LABELS)
 DEFAULT_HOUSE_SYSTEM = "placidus"
 
 # Placidus is undefined above ~66.5° latitude (Arctic/Antarctic circles)
@@ -53,7 +55,14 @@ def category_display(slug: str) -> str:
 
 
 # AI providers offered in Settings (the stored ai_provider value)
-VALID_AI_PROVIDERS = {"ollama", "anthropic", "openai"}
+# Display names, in the order the UI offers them.
+AI_PROVIDER_LABELS = {
+    "ollama": "Ollama (local)",
+    "anthropic": "Claude (Anthropic)",
+    "openai": "ChatGPT (OpenAI)",
+}
+VALID_AI_PROVIDERS = set(AI_PROVIDER_LABELS)
+DEFAULT_AI_PROVIDER = "ollama"
 
 # AI provider defaults — used as DB column defaults and frontend fallbacks
 DEFAULT_ANTHROPIC_MODEL = "claude-opus-4-8"
