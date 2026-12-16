@@ -1,16 +1,9 @@
 from dataclasses import dataclass
 
+from app.common.astro_utils import find_aspect, is_fixed_opposition
 from app.common.astro_utils import house_number as get_house_number  # noqa: F401 — re-exported
 from app.common.constants import ANGLE_NAMES
 from app.frontend import api_client
-
-_ASPECT_ANGLES = {
-    "conjunction": (0, 8),
-    "sextile": (60, 6),
-    "square": (90, 8),
-    "trine": (120, 8),
-    "opposition": (180, 8),
-}
 
 
 @dataclass
@@ -268,20 +261,14 @@ def compute_natal_aspects(chart: ChartData) -> list[Aspect]:
         for name2, pos2 in planets[i + 1 :]:
             if name1 in ANGLE_NAMES and name2 in ANGLE_NAMES:
                 continue
-            diff = abs(pos1.longitude - pos2.longitude) % 360
-            if diff > 180:
-                diff = 360 - diff
-            for aspect_name, (angle, orb) in _ASPECT_ANGLES.items():
-                if abs(diff - angle) <= orb:
-                    results.append(
-                        Aspect(
-                            planet1=name1,
-                            planet2=name2,
-                            aspect=aspect_name,
-                            orb=round(abs(diff - angle), 2),
-                        )
-                    )
-                    break
+            if is_fixed_opposition(name1, name2):
+                continue
+            found = find_aspect(pos1.longitude, pos2.longitude)
+            if found:
+                aspect_name, _angle, orb = found
+                results.append(
+                    Aspect(planet1=name1, planet2=name2, aspect=aspect_name, orb=round(orb, 2))
+                )
     return sorted(results, key=lambda a: a.orb)
 
 

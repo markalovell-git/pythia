@@ -7,6 +7,8 @@ from skyfield.api import Loader
 from skyfield.framelib import ecliptic_frame
 
 from app.common import paths
+from app.common.astro_utils import ASPECTS, is_fixed_opposition
+from app.common.astro_utils import angular_difference as _angular_difference
 
 _DATA_DIR = paths.ephemeris_dir()
 _loader = Loader(str(_DATA_DIR))
@@ -37,14 +39,6 @@ SIGNS = [
     "Capricorn",
     "Aquarius",
     "Pisces",
-]
-
-ASPECTS = [
-    ("conjunction", 0, 8),
-    ("sextile", 60, 6),
-    ("square", 90, 8),
-    ("trine", 120, 8),
-    ("opposition", 180, 8),
 ]
 
 # de421.bsp covers 1899-07-29 through 2053-10-09. The supported range sits a
@@ -244,11 +238,6 @@ def _longitude_to_sign(lon: float) -> tuple[str, float]:
     return sign, round(degree, 4)
 
 
-def _angular_difference(lon1: float, lon2: float) -> float:
-    diff = abs(lon1 - lon2) % 360
-    return diff if diff <= 180 else 360 - diff
-
-
 def compute_planet_positions(dt_utc: datetime, zodiac_system: str) -> dict:
     """Return ecliptic positions for all tracked planets at a given UTC datetime."""
     if dt_utc.tzinfo is None:
@@ -353,7 +342,7 @@ def compute_sky_aspects(zodiac_system: str, dt: datetime | None = None) -> list:
     aspects = []
     for i, (name1, data1) in enumerate(planets):
         for name2, data2 in planets[i + 1 :]:
-            if {name1, name2} == {"North Node", "South Node"}:
+            if is_fixed_opposition(name1, name2):
                 continue
             diff = _angular_difference(data1["longitude"], data2["longitude"])
             for aspect_name, angle, orb in ASPECTS:
@@ -514,7 +503,7 @@ def _build_sky_windows(
         names = sorted(lons.keys(), key=lambda n: _PLANET_ORDER.get(n, 999))
         for j, name1 in enumerate(names):
             for name2 in names[j + 1 :]:
-                if {name1, name2} == {"North Node", "South Node"}:
+                if is_fixed_opposition(name1, name2):
                     continue
                 diff = _angular_difference(lons[name1], lons[name2])
                 for aspect_name, angle, orb in ASPECTS:

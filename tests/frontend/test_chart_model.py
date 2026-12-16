@@ -218,3 +218,36 @@ def test_load_sky_aspects_passes_date_param(mock_api):
     }
     chart_model.load_sky_aspects("u1", date="2025-01-01T00:00:00")
     mock_api["get_sky_aspects"].assert_called_once_with("u1", date="2025-01-01T00:00:00")
+
+
+def test_natal_aspects_skip_pairs_that_are_opposite_by_definition():
+    # The nodes (and ASC-DSC, MC-IC) are always exactly opposite; listing
+    # that as an aspect at orb 0 put it first in every chart.
+    from app.frontend.models.chart_model import ChartData, PlanetPosition, compute_natal_aspects
+
+    def p(lon):
+        return PlanetPosition(longitude=lon, sign="Aries", degree=lon % 30)
+
+    chart = ChartData(
+        user_id="u",
+        zodiac_system="tropical",
+        positions={
+            "North Node": p(10.0),
+            "South Node": p(190.0),
+            "Sun": p(12.0),
+            "ASC": p(100.0),
+            "DSC": p(280.0),
+        },
+        computed_at="x",
+    )
+    pairs = {(a.planet1, a.planet2, a.aspect) for a in compute_natal_aspects(chart)}
+    assert pairs == {
+        ("North Node", "Sun", "conjunction"),
+        ("South Node", "Sun", "opposition"),
+        ("Sun", "ASC", "square"),
+        ("Sun", "DSC", "square"),
+        ("North Node", "ASC", "square"),
+        ("North Node", "DSC", "square"),
+        ("South Node", "ASC", "square"),
+        ("South Node", "DSC", "square"),
+    }
