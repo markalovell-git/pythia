@@ -1,6 +1,7 @@
 import httpx
 
 from app.common.config import BACKEND_HOST, BACKEND_PORT
+from app.common.timezones import local_timezone_name
 
 BASE_URL = f"http://{BACKEND_HOST}:{BACKEND_PORT}/api"
 HEALTH_URL = f"http://{BACKEND_HOST}:{BACKEND_PORT}/health"  # root, not under /api
@@ -148,7 +149,8 @@ def get_transit_positions(user_id: str, date: str | None = None) -> dict:
 
 
 def get_consult_cache(user_id: str, horizon: str) -> dict | None:
-    return _get(f"/consult_cache/{user_id}/{horizon}")
+    # The local timezone decides when the "today" reading rolls over.
+    return _get(f"/consult_cache/{user_id}/{horizon}", tz=local_timezone_name())
 
 
 def set_consult_cache(user_id: str, horizon: str, content: str) -> dict:
