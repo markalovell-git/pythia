@@ -209,3 +209,17 @@ def test_orb_strength_at_max_orb_near_zero():
     assert current < 0.01
     # peak_score should still be full base
     assert peak > 0.1
+
+
+@pytest.mark.parametrize("house", [2, 5, 8, 11])
+def test_succedent_houses_all_same_bonus(house):
+    result = _score("Saturn", "Sun", "conjunction", 2.0, house=house)
+    ref    = _score("Saturn", "Sun", "conjunction", 2.0, house=2)
+    assert abs(result[0] - ref[0]) < 1e-9
+
+
+@pytest.mark.parametrize("house", [3, 6, 9, 12])
+def test_cadent_houses_all_same_bonus(house):
+    result = _score("Saturn", "Sun", "conjunction", 2.0, house=house)
+    ref    = _score("Saturn", "Sun", "conjunction", 2.0, house=3)
+    assert abs(result[0] - ref[0]) < 1e-9

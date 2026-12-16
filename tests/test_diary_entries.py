@@ -173,3 +173,19 @@ class TestLocations:
     def test_blank_name_rejected(self, client):
         resp = client.post("/api/locations", json={"name": "   "})
         assert resp.status_code == 422
+
+
+def test_empty_category_list_is_stored_as_unsorted(client, created_user):
+    from tests.conftest import TestingSessionLocal
+    from app.common.database import DiaryEntry
+
+    resp = client.post(f"/api/create_diary_entry/{created_user}",
+                       json={"entry_date": "2026-01-01", "content": "x", "categories": []})
+    assert resp.status_code == 200
+    assert resp.json()["categories"] == ["unsorted"]
+    db = TestingSessionLocal()
+    try:
+        # The stored form matters too: export writes the column as-is.
+        assert db.query(DiaryEntry).one().categories == "|unsorted|"
+    finally:
+        db.close()

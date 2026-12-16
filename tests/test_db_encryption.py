@@ -63,3 +63,16 @@ def test_missing_or_empty_db_is_left_alone(tmp_path):
     empty.touch()
     database._encrypt_plaintext_db(empty, "ab" * 32)
     assert empty.read_bytes() == b""
+
+
+def test_failed_encryption_leaves_original_and_no_temp_file(tmp_path):
+    # Plaintext header, corrupt body: sqlcipher_export() fails part-way.
+    db_file = tmp_path / "pythia.db"
+    original = database._SQLITE_MAGIC + b"\xff" * 4096
+    db_file.write_bytes(original)
+
+    with pytest.raises(Exception):
+        database._encrypt_plaintext_db(db_file, secrets.get_db_key())
+
+    assert db_file.read_bytes() == original
+    assert not (tmp_path / "pythia.db.enc-tmp").exists()
