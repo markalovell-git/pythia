@@ -44,11 +44,11 @@ def _parse_date_param(date: str | None) -> datetime | None:
         return None
     try:
         dt = datetime.fromisoformat(date)
-    except ValueError:
+    except ValueError as e:
         raise HTTPException(
             status_code=422,
             detail=f"Invalid date format: {date!r}. Use ISO format e.g. 1997-04-15T12:00:00",
-        )
+        ) from e
     return dt.replace(tzinfo=timezone.utc) if dt.tzinfo is None else dt.astimezone(timezone.utc)
 
 
@@ -66,7 +66,7 @@ async def calculate_natal_chart(
             user.birth_lat, user.birth_lon, settings.house_system,
         )
     except ValueError as e:
-        raise HTTPException(status_code=422, detail=str(e))
+        raise HTTPException(status_code=422, detail=str(e)) from e
 
     chart = db.query(NatalChart).filter(NatalChart.user_id == user_id).first()
     if chart:
@@ -132,7 +132,7 @@ async def calculate_transits(
     try:
         transits = compute_transits(chart.positions, settings.zodiac_system, dt)
     except ValueError as e:
-        raise HTTPException(status_code=422, detail=str(e))
+        raise HTTPException(status_code=422, detail=str(e)) from e
 
     asc_data = chart.positions.get("ASC") or {}
     ruler = _chart_ruler(asc_data.get("sign"))
@@ -175,7 +175,7 @@ async def get_transit_windows(
     try:
         windows = compute_transit_windows(chart.positions, settings.zodiac_system, dt)
     except ValueError as e:
-        raise HTTPException(status_code=422, detail=str(e))
+        raise HTTPException(status_code=422, detail=str(e)) from e
     return {
         "user_id": user_id,
         "date": (dt or datetime.now(timezone.utc)).isoformat(),
@@ -195,7 +195,7 @@ async def get_sky_aspects(
     try:
         aspects = compute_sky_aspects(settings.zodiac_system, dt)
     except ValueError as e:
-        raise HTTPException(status_code=422, detail=str(e))
+        raise HTTPException(status_code=422, detail=str(e)) from e
     return {
         "user_id": user_id,
         "date": dt.isoformat(),
@@ -215,7 +215,7 @@ async def get_sky_windows(
     try:
         windows = compute_sky_windows(settings.zodiac_system, dt)
     except ValueError as e:
-        raise HTTPException(status_code=422, detail=str(e))
+        raise HTTPException(status_code=422, detail=str(e)) from e
     return {
         "user_id": user_id,
         "date": (dt or datetime.now(timezone.utc)).isoformat(),
@@ -235,7 +235,7 @@ async def get_transit_positions(
     try:
         positions = compute_planet_positions(dt, settings.zodiac_system)
     except ValueError as e:
-        raise HTTPException(status_code=422, detail=str(e))
+        raise HTTPException(status_code=422, detail=str(e)) from e
     return {
         "user_id": user_id,
         "zodiac_system": settings.zodiac_system,

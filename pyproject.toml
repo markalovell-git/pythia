@@ -44,10 +44,19 @@ dev = [
 src = ["."]
 
 [tool.ruff.lint]
-# pycodestyle errors/warnings, pyflakes, import sorting. Line length is not
-# enforced: long HTML/text literals are deliberate.
-select = ["E", "W", "F", "I"]
+# F  pyflakes: undefined names, unused imports/variables, syntax errors —
+#    the mistakes most likely to slip into generated or refactored code.
+# B  flake8-bugbear: mutable defaults, loop-variable closures, exception
+#    chaining, zip() length mismatches.
+# E/W pycodestyle errors and warnings; I import sorting.
+# Line length is not enforced: long HTML/text literals are deliberate.
+select = ["F", "B", "E", "W", "I"]
 ignore = ["E501"]
+
+[tool.ruff.lint.flake8-bugbear]
+# FastAPI's dependency-injection idiom: these defaults are markers, not
+# shared mutable values.
+extend-immutable-calls = ["fastapi.Depends", "fastapi.Query"]
 
 [tool.ruff.lint.per-file-ignores]
 # Imports deliberately follow setup_logging().

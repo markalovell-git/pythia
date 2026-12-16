@@ -42,7 +42,7 @@ def _calculate_chart_detail(user_id: str) -> chart_model.ChartData:
             detail = e.response.json().get("detail", "")
         except Exception:
             detail = ""
-        raise RuntimeError(detail or f"HTTP {e.response.status_code}")
+        raise RuntimeError(detail or f"HTTP {e.response.status_code}") from e
 
 
 _AI_PROVIDERS = [

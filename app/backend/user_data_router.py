@@ -47,8 +47,8 @@ class UserInputBase(BaseModel):
     def validate_timezone(cls, v: str) -> str:
         try:
             ZoneInfo(v)
-        except ZoneInfoNotFoundError:
-            raise ValueError(f"Unknown timezone: {v!r}. Use an IANA timezone name e.g. 'America/Chicago'.")
+        except ZoneInfoNotFoundError as e:
+            raise ValueError(f"Unknown timezone: {v!r}. Use an IANA timezone name e.g. 'America/Chicago'.") from e
         return v
 
     @field_validator("birth_lat")

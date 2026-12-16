@@ -306,8 +306,8 @@ def compute_natal_chart(
     """Compute natal positions (planets + angles) and house cusps."""
     try:
         tz = ZoneInfo(birth_timezone)
-    except ZoneInfoNotFoundError:
-        raise ValueError(f"Unknown timezone in stored data: {birth_timezone!r}")
+    except ZoneInfoNotFoundError as e:
+        raise ValueError(f"Unknown timezone in stored data: {birth_timezone!r}") from e
     dt_local = birth_datetime.replace(tzinfo=tz) if birth_datetime.tzinfo is None else birth_datetime.astimezone(tz)
     dt_utc = dt_local.astimezone(timezone.utc)
 

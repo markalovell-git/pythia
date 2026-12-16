@@ -80,7 +80,7 @@ def test_failed_encryption_leaves_original_and_no_temp_file(tmp_path):
     original = bytes(data)
     db_file.write_bytes(original)
 
-    with pytest.raises(Exception):
+    with pytest.raises(sqlcipher3.DatabaseError, match="malformed"):
         database._encrypt_plaintext_db(db_file, secrets.get_db_key())
 
     assert db_file.read_bytes() == original

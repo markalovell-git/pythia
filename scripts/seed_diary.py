@@ -205,7 +205,7 @@ def _run_direct(args):
             return
 
         base_created = datetime(2026, 7, 28, 9, 0, 0)
-        for i, ((entry_date, entry_time, title, content), entry_id) in enumerate(zip(rows, ids)):
+        for i, ((entry_date, entry_time, title, content), entry_id) in enumerate(zip(rows, ids, strict=True)):
             created_at = base_created + timedelta(minutes=i)  # fixes insertion order
             db.merge(DiaryEntry(
                 entry_id=entry_id,

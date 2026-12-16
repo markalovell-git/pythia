@@ -364,8 +364,8 @@ def _stream_ollama(base_url: str, model: str, system: str, messages: list[dict],
                         yield content
                 except json.JSONDecodeError:
                     pass
-    except httpx.ConnectError:
-        raise RuntimeError(f"Cannot connect to Ollama at {base_url}. Is Ollama running?")
+    except httpx.ConnectError as e:
+        raise RuntimeError(f"Cannot connect to Ollama at {base_url}. Is Ollama running?") from e
     except httpx.HTTPStatusError as e:
         raise RuntimeError(f"Ollama error {e.response.status_code}: {e.response.text}") from e
 

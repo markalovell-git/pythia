@@ -193,7 +193,7 @@ def _assign_radii(positions: dict, radius_natal: float,
                 offsets.append(((k + 1) // 2) * stack_step)
             else:
                 offsets.append(-(k // 2) * stack_step)
-        for (name, _), offset in zip(cluster, offsets):
+        for (name, _), offset in zip(cluster, offsets, strict=True):
             r = radius_natal + offset
             r = max(r, radius_inner)
             r = min(r, radius_zodiac_inner)

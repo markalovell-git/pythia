@@ -203,7 +203,7 @@ async def import_diary(
     try:
         parsed = parse_diary_xml(body.xml)
     except ValueError as e:
-        raise HTTPException(status_code=422, detail=str(e))
+        raise HTTPException(status_code=422, detail=str(e)) from e
 
     # Name-only locations: bulk geocoding is impractical (Nominatim ~1 req/s).
     locations = {loc.name.lower(): loc.location_id for loc in db.query(Location).all()}
