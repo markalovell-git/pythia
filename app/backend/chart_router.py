@@ -68,15 +68,17 @@ async def calculate_natal_chart(
     except ValueError as e:
         raise HTTPException(status_code=422, detail=str(e)) from e
 
+    # Stored as naive UTC, like every other timestamp column.
+    now = datetime.now(timezone.utc).replace(tzinfo=None)
     chart = db.query(NatalChart).filter(NatalChart.user_id == user_id).first()
     if chart:
         chart.positions   = positions
         chart.house_cusps = cusps
-        chart.computed_at = datetime.now(timezone.utc)
+        chart.computed_at = now
     else:
         db.add(NatalChart(
             user_id=user_id,
-            computed_at=datetime.now(timezone.utc),
+            computed_at=now,
             positions=positions,
             house_cusps=cusps,
         ))
