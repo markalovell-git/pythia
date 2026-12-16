@@ -1,3 +1,7 @@
+# The four chart angles; computed alongside the planets and stored in the same
+# positions dict, but drawn and scored differently.
+ANGLE_NAMES = frozenset({"ASC", "DSC", "MC", "IC"})
+
 VALID_ZODIAC_SYSTEMS = {"sidereal", "tropical"}
 DEFAULT_ZODIAC_SYSTEM = "sidereal"
 

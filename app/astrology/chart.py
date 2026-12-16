@@ -37,8 +37,6 @@ ASPECTS = [
     ("opposition", 180, 8),
 ]
 
-ANGLE_NAMES = {"ASC", "DSC", "MC", "IC"}
-
 # de421.bsp covers 1899-07-29 through 2053-10-09. The supported range sits a
 # little inside that, because positions are also sampled a day ahead (for
 # speed/retrograde) and window scans step a day past their bounds.

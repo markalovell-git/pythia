@@ -10,6 +10,7 @@ from PyQt6.QtCore import QPointF, QRectF, Qt, pyqtSignal
 from PyQt6.QtGui import QBrush, QColor, QFont, QPainter, QPainterPath, QPen
 from PyQt6.QtWidgets import QCheckBox, QFrame, QSizePolicy, QVBoxLayout, QWidget
 
+from app.common.constants import ANGLE_NAMES
 from app.frontend.models import chart_model
 
 PLANET_GLYPHS = {
@@ -30,7 +31,6 @@ PLANET_COLORS = {
     "ASC": "#c8a8ff", "DSC": "#c8a8ff", "MC": "#c8a8ff", "IC": "#c8a8ff",
 }
 
-ANGLE_NAMES    = {"ASC", "DSC", "MC", "IC"}
 ANGLE_COLORS   = {"ASC": "#c8a8ff", "DSC": "#c8a8ff", "MC": "#c8a8ff", "IC": "#c8a8ff"}
 HOUSE_NUMERALS = ["I","II","III","IV","V","VI","VII","VIII","IX","X","XI","XII"]
 

@@ -7,6 +7,7 @@ state; these functions never touch widgets.
 """
 from dataclasses import dataclass, field
 
+from app.common.constants import ANGLE_NAMES
 from app.frontend.data.interpretations import (
     natal_aspect_text,
     planet_in_house_text,
@@ -17,7 +18,6 @@ from app.frontend.data.interpretations import (
 )
 from app.frontend.models import chart_model
 from app.frontend.widgets.chart_wheel import (
-    ANGLE_NAMES,
     ASPECT_COLORS,
     COLOR_LOCK,
     HOUSE_NUMERALS,

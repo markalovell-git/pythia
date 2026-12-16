@@ -24,12 +24,12 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
+from app.common.constants import ANGLE_NAMES
 from app.frontend.data.interpretations import transit_to_natal_text
 from app.frontend.models import chart_model, user_model
 from app.frontend.widgets import chart_info
 from app.frontend.widgets.chart_info import TRANSIT_BADGE_COLORS
 from app.frontend.widgets.chart_wheel import (
-    ANGLE_NAMES,
     PLANET_COLORS,
     PLANET_GLYPHS,
     ZodiacWheel,
