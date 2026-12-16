@@ -1,5 +1,5 @@
 import uuid
-from datetime import datetime, date, timedelta
+from datetime import datetime, date, timedelta, timezone
 
 from fastapi import APIRouter, HTTPException, Depends
 from pydantic import BaseModel
@@ -118,7 +118,7 @@ async def create_diary_entry(
     db: Session = Depends(get_db),
     user: UserData = Depends(get_user_or_404),
 ):
-    now = datetime.utcnow()
+    now = datetime.now(timezone.utc).replace(tzinfo=None)
     entry = DiaryEntry(
         entry_id=str(uuid.uuid4()),
         user_id=user_id,
@@ -155,7 +155,7 @@ async def update_diary_entry(
         data["segment_start"] = int(data["segment_start"])
     for field, value in data.items():
         setattr(entry, field, value)
-    entry.updated_at = datetime.utcnow()
+    entry.updated_at = datetime.now(timezone.utc).replace(tzinfo=None)
     db.commit()
     db.refresh(entry)
     return _entry_response(entry, db)
@@ -219,7 +219,7 @@ async def import_diary(
 
     try:
         deleted = db.query(DiaryEntry).filter(DiaryEntry.user_id == user_id).delete()
-        now = datetime.utcnow()
+        now = datetime.now(timezone.utc).replace(tzinfo=None)
         for i, item in enumerate(parsed):
             db.add(DiaryEntry(
                 entry_id=str(uuid.uuid4()),

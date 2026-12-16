@@ -1,5 +1,5 @@
 import uuid
-from datetime import datetime, date
+from datetime import datetime, date, timezone
 
 from tests.conftest import TestingSessionLocal
 from app.common.database import DiaryEntry
@@ -64,7 +64,7 @@ class TestDiaryEntries:
         # Simulate a row created before the structured-entry columns existed.
         db = TestingSessionLocal()
         try:
-            now = datetime.utcnow()
+            now = datetime.now(timezone.utc).replace(tzinfo=None)
             db.add(DiaryEntry(
                 entry_id=str(uuid.uuid4()),
                 user_id=created_user,
