@@ -6,9 +6,9 @@
 - [ ] **User info import from XML**
 
 ## Chart Points to Add
-- [ ] North and South Nodes
-- [ ] Ascendant (ASC) and Descendant (DSC)
-- [ ] IC (Imum Coeli) and MC (Midheaven)
+- [x] North and South Nodes
+- [x] Ascendant (ASC) and Descendant (DSC)
+- [x] IC (Imum Coeli) and MC (Midheaven)
 
 ## Aspect Web
 - [ ] **Aspect symbols at line midpoints** — draw the standard aspect glyph (☌ conjunction, ☍ opposition, △ trine, □ square, ⚹ sextile) at the midpoint of each aspect line in the web

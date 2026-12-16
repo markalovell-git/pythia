@@ -48,7 +48,7 @@ The AppImage is built and published automatically by CI
 (`.github/workflows/release.yml`) when you push a `vX.Y.Z` tag:
 
 ```
-# edit app/__version__ to the new number, then:
+# set __version__ in app/__init__.py to the new number, then:
 git commit -am "Bump to 0.1.3"
 git tag v0.1.3
 git push && git push --tags
