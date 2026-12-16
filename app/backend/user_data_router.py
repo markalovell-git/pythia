@@ -1,5 +1,5 @@
 from fastapi import APIRouter, HTTPException, Depends
-from pydantic import BaseModel, field_validator
+from pydantic import BaseModel, field_validator, model_validator
 from sqlalchemy.orm import Session
 from datetime import datetime
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
@@ -11,6 +11,7 @@ from app.common.database import (
 )
 from app.common.constants import (
     DEFAULT_ZODIAC_SYSTEM, DEFAULT_HOUSE_SYSTEM, VALID_HOUSE_SYSTEMS,
+    placidus_latitude_error,
 )
 
 user_data_router = APIRouter()
@@ -23,6 +24,13 @@ class UserInputBase(BaseModel):
     birth_location: str
     birth_lat: float
     birth_lon: float
+
+    @field_validator("name")
+    @classmethod
+    def validate_name(cls, v: str) -> str:
+        if not v.strip():
+            raise ValueError("name must not be blank")
+        return v
 
     @field_validator("birth_timezone")
     @classmethod
@@ -52,12 +60,26 @@ class UserInput(UserInputBase):
     username: str
     house_system: str = DEFAULT_HOUSE_SYSTEM
 
+    @field_validator("username")
+    @classmethod
+    def validate_username(cls, v: str) -> str:
+        if not v.strip():
+            raise ValueError("username must not be blank")
+        return v
+
     @field_validator("house_system")
     @classmethod
     def validate_house_system(cls, v: str) -> str:
         if v not in VALID_HOUSE_SYSTEMS:
             raise ValueError(f"house_system must be one of {sorted(VALID_HOUSE_SYSTEMS)}")
         return v
+
+    @model_validator(mode="after")
+    def validate_placidus_latitude(self):
+        error = placidus_latitude_error(self.house_system, self.birth_lat)
+        if error:
+            raise ValueError(error)
+        return self
 
 
 class UserUpdateInput(UserInputBase):
@@ -97,6 +119,10 @@ async def update_user_data(user_id: str, user_input: UserUpdateInput, db: Sessio
     record = db.query(UserData).filter(UserData.user_id == user_id).first()
     if not record:
         raise HTTPException(status_code=404, detail="User not found")
+    settings = db.query(UserSettings).filter(UserSettings.user_id == user_id).first()
+    error = settings and placidus_latitude_error(settings.house_system, user_input.birth_lat)
+    if error:
+        raise HTTPException(status_code=422, detail=error)
     record.name = user_input.name
     record.birth_datetime = user_input.birth_datetime
     record.birth_timezone = user_input.birth_timezone

@@ -5,7 +5,8 @@ from sqlalchemy.orm import Session
 from app.common import secrets
 from app.common.database import get_db, UserData, UserSettings, NatalChart
 from app.common.constants import (
-    VALID_ZODIAC_SYSTEMS, VALID_HOUSE_SYSTEMS,
+    VALID_ZODIAC_SYSTEMS, VALID_HOUSE_SYSTEMS, VALID_AI_PROVIDERS,
+    placidus_latitude_error,
     DEFAULT_ANTHROPIC_MODEL, DEFAULT_OPENAI_MODEL,
     DEFAULT_OLLAMA_MODEL, DEFAULT_OLLAMA_URL,
 )
@@ -67,8 +68,18 @@ async def update_user_settings(
             status_code=422,
             detail=f"house_system must be one of {sorted(VALID_HOUSE_SYSTEMS)}",
         )
-    if not db.query(UserData).filter(UserData.user_id == user_id).first():
+    if update.ai_provider is not None and update.ai_provider not in VALID_AI_PROVIDERS:
+        raise HTTPException(
+            status_code=422,
+            detail=f"ai_provider must be one of {sorted(VALID_AI_PROVIDERS)}",
+        )
+    user = db.query(UserData).filter(UserData.user_id == user_id).first()
+    if not user:
         raise HTTPException(status_code=404, detail="User not found")
+    if update.house_system is not None:
+        error = placidus_latitude_error(update.house_system, user.birth_lat)
+        if error:
+            raise HTTPException(status_code=422, detail=error)
     settings = db.query(UserSettings).filter(UserSettings.user_id == user_id).first()
     if update.zodiac_system is not None:
         settings.zodiac_system = update.zodiac_system

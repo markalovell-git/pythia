@@ -8,7 +8,7 @@ from PyQt6.QtWidgets import (
 from app.frontend.models import user_model
 from app.frontend import api_client
 from app.frontend.workers.api_worker import ApiWorker
-from app.common.constants import PLACIDUS_MAX_LATITUDE
+from app.common.constants import placidus_latitude_error
 from app.common.logging_config import get_logger
 
 log = get_logger(__name__)
@@ -215,20 +215,12 @@ class _HouseSystemPage(QWizardPage):
 
     def _refresh_error(self):
         lat = self.wizard()._location_page._lat
-        if self.selected() == "placidus" and abs(lat) > PLACIDUS_MAX_LATITUDE:
-            self._error_label.setText(
-                f"Placidus is undefined this far from the equator "
-                f"(latitude {lat:.1f}°). Please choose Whole Sign."
-            )
-        else:
-            self._error_label.setText("")
+        self._error_label.setText(placidus_latitude_error(self.selected(), lat) or "")
         self.completeChanged.emit()
 
     def isComplete(self) -> bool:
         lat = self.wizard()._location_page._lat
-        if self.selected() == "placidus" and abs(lat) > PLACIDUS_MAX_LATITUDE:
-            return False
-        return True
+        return placidus_latitude_error(self.selected(), lat) is None
 
 
 class _ReviewPage(QWizardPage):

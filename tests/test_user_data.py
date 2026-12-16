@@ -1,3 +1,4 @@
+import pytest
 from unittest.mock import patch
 
 VALID_PAYLOAD = {
@@ -85,7 +86,8 @@ def test_submit_user_data_invalid_negative_lon(client):
 
 def test_submit_user_data_boundary_lat_lon(client):
     for lat, lon in [(90.0, 180.0), (-90.0, -180.0), (0.0, 0.0)]:
-        payload = {**VALID_PAYLOAD, "username": f"user_{lat}_{lon}", "birth_lat": lat, "birth_lon": lon}
+        payload = {**VALID_PAYLOAD, "username": f"user_{lat}_{lon}", "birth_lat": lat,
+                   "birth_lon": lon, "house_system": "whole_sign"}  # Placidus stops at 66.5°
         response = client.post("/api/submit_user_data", json=payload)
         assert response.status_code == 200, f"Expected valid for lat={lat}, lon={lon}"
 
@@ -257,3 +259,40 @@ def test_delete_user_removes_diary_chat_and_consult_cache(client, created_user):
             assert db.query(model).filter(model.user_id == created_user).count() == 0, model.__name__
     finally:
         db.close()
+
+
+# ── Rules the account wizard enforces, enforced by the backend too ──────────────
+
+@pytest.mark.parametrize("field", ["name", "username"])
+@pytest.mark.parametrize("value", ["", "   "])
+def test_submit_user_data_rejects_blank_names(client, field, value):
+    response = client.post("/api/submit_user_data", json={**VALID_PAYLOAD, field: value})
+    assert response.status_code == 422
+
+
+def test_update_user_data_rejects_blank_name(client, created_user):
+    response = client.put(f"/api/update_user_data/{created_user}",
+                          json={**UPDATED_PAYLOAD, "name": " "})
+    assert response.status_code == 422
+
+
+@pytest.mark.parametrize("lat, ok", [(66.5, True), (-66.5, True), (66.6, False), (-80.0, False)])
+def test_submit_user_data_placidus_latitude_limit(client, lat, ok):
+    payload = {**VALID_PAYLOAD, "birth_lat": lat, "house_system": "placidus"}
+    response = client.post("/api/submit_user_data", json=payload)
+    assert response.status_code == (200 if ok else 422)
+    if not ok:
+        assert "Placidus" in response.text
+
+
+def test_submit_user_data_whole_sign_allowed_at_polar_latitude(client):
+    payload = {**VALID_PAYLOAD, "birth_lat": 80.0, "house_system": "whole_sign"}
+    assert client.post("/api/submit_user_data", json=payload).status_code == 200
+
+
+def test_update_user_data_rejects_polar_latitude_for_placidus_user(client, created_user):
+    # created_user has the default house system, Placidus
+    response = client.put(f"/api/update_user_data/{created_user}",
+                          json={**UPDATED_PAYLOAD, "birth_lat": 70.0})
+    assert response.status_code == 422
+    assert client.get(f"/api/get_user_data/{created_user}").json()["user_data"]["birth_lat"] == 41.8781

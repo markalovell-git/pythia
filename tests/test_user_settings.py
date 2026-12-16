@@ -1,3 +1,4 @@
+import pytest
 from unittest.mock import patch
 
 MOCK_POSITIONS = {
@@ -111,3 +112,30 @@ def test_house_system_change_invalidates_natal_chart(client, created_user):
     assert client.get(f"/api/get_natal_chart/{created_user}").status_code == 200
     client.put(f"/api/update_user_settings/{created_user}", json={"house_system": "whole_sign"})
     assert client.get(f"/api/get_natal_chart/{created_user}").status_code == 404
+
+
+# ── Placidus latitude rule and AI provider values ───────────────────────────────
+
+def test_switching_polar_user_to_placidus_is_rejected(client):
+    response = client.post("/api/submit_user_data", json={
+        "username": "polar", "name": "Polar", "birth_datetime": "1990-01-01T12:00:00",
+        "birth_timezone": "UTC", "birth_location": "Arctic", "birth_lat": 75.0,
+        "birth_lon": 0.0, "house_system": "whole_sign",
+    })
+    user_id = response.json()["user_id"]
+    response = client.put(f"/api/update_user_settings/{user_id}", json={"house_system": "placidus"})
+    assert response.status_code == 422
+    assert client.get(f"/api/get_user_settings/{user_id}").json()["house_system"] == "whole_sign"
+
+
+@pytest.mark.parametrize("provider", ["ollama", "claude", "openai"])
+def test_valid_ai_providers_accepted(client, created_user, provider):
+    response = client.put(f"/api/update_user_settings/{created_user}", json={"ai_provider": provider})
+    assert response.status_code == 200
+    assert response.json()["ai_provider"] == provider
+
+
+@pytest.mark.parametrize("provider", ["anthropic", "gemini", ""])
+def test_unknown_ai_provider_rejected(client, created_user, provider):
+    response = client.put(f"/api/update_user_settings/{created_user}", json={"ai_provider": provider})
+    assert response.status_code == 422

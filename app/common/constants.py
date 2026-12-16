@@ -7,6 +7,20 @@ DEFAULT_HOUSE_SYSTEM = "placidus"
 # Placidus is undefined above ~66.5° latitude (Arctic/Antarctic circles)
 PLACIDUS_MAX_LATITUDE = 66.5
 
+
+def placidus_latitude_error(house_system: str, lat: float) -> str | None:
+    """Why this house system can't be used at this latitude, or None if it can.
+
+    One rule for the account wizard and every backend path that sets either
+    the latitude or the house system.
+    """
+    if house_system == "placidus" and abs(lat) > PLACIDUS_MAX_LATITUDE:
+        return (
+            f"Placidus is undefined this far from the equator (latitude {lat:.1f}°). "
+            f"Please choose Whole Sign."
+        )
+    return None
+
 # Diary categories: (slug, display name). Slugs are the storage form, joined
 # as a pipe-delimited string ("|a|b|") matching the legacy diary.xml format.
 DIARY_CATEGORIES: list[tuple[str, str]] = [
@@ -32,6 +46,9 @@ def category_display(slug: str) -> str:
     fall back to a title-cased version."""
     return _CATEGORY_DISPLAY.get(slug, slug.replace("_", " ").title())
 
+
+# AI providers offered in Settings (the stored ai_provider value)
+VALID_AI_PROVIDERS = {"ollama", "claude", "openai"}
 
 # AI provider defaults — used as DB column defaults and frontend fallbacks
 DEFAULT_ANTHROPIC_MODEL = "claude-opus-4-8"

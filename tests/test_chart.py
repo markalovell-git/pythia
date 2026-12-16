@@ -72,7 +72,14 @@ def test_calculate_natal_chart_out_of_range_birth_date(client):
 
 
 def test_calculate_natal_chart_polar_latitude_placidus_returns_422(client):
-    """Placidus is undefined at polar latitudes — router must return 422, not 500."""
+    """Placidus is undefined at polar latitudes — router must return 422, not 500.
+
+    The API refuses to create this combination now, so simulate a row saved
+    before that validation existed by setting the house system in the DB.
+    """
+    from tests.conftest import TestingSessionLocal
+    from app.common.database import UserSettings
+
     response = client.post("/api/submit_user_data", json={
         "username": "polaruser",
         "name": "Polar User",
@@ -81,10 +88,13 @@ def test_calculate_natal_chart_polar_latitude_placidus_returns_422(client):
         "birth_location": "Arctic",
         "birth_lat": 80.0,
         "birth_lon": 0.0,
+        "house_system": "whole_sign",
     })
     user_id = response.json()["user_id"]
-    # Switch to Placidus explicitly (default is already Placidus but be explicit)
-    client.put(f"/api/update_user_settings/{user_id}", json={"house_system": "placidus"})
+    db = TestingSessionLocal()
+    db.query(UserSettings).filter(UserSettings.user_id == user_id).update({"house_system": "placidus"})
+    db.commit()
+    db.close()
     response = client.post(f"/api/calculate_natal_chart/{user_id}")
     assert response.status_code == 422
     assert "placidus" in response.json()["detail"].lower()
@@ -100,9 +110,9 @@ def test_calculate_natal_chart_polar_latitude_whole_sign_succeeds(client):
         "birth_location": "Arctic",
         "birth_lat": 80.0,
         "birth_lon": 0.0,
+        "house_system": "whole_sign",
     })
     user_id = response.json()["user_id"]
-    client.put(f"/api/update_user_settings/{user_id}", json={"house_system": "whole_sign"})
     response = client.post(f"/api/calculate_natal_chart/{user_id}")
     assert response.status_code == 200
 
