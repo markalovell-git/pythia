@@ -66,9 +66,18 @@ def test_missing_or_empty_db_is_left_alone(tmp_path):
 
 
 def test_failed_encryption_leaves_original_and_no_temp_file(tmp_path):
-    # Plaintext header, corrupt body: sqlcipher_export() fails part-way.
+    # A valid multi-page database with its last pages corrupted: ATTACH
+    # creates the temp file, then sqlcipher_export() fails part-way through.
     db_file = tmp_path / "pythia.db"
-    original = database._SQLITE_MAGIC + b"\xff" * 4096
+    conn = sqlite3.connect(str(db_file))
+    for table in ("a", "b"):
+        conn.execute(f"CREATE TABLE {table} (x TEXT)")
+        conn.executemany(f"INSERT INTO {table} VALUES (?)", [("x" * 200,)] * 200)
+    conn.commit()
+    conn.close()
+    data = bytearray(db_file.read_bytes())
+    data[-3 * 4096:] = b"\xff" * (3 * 4096)
+    original = bytes(data)
     db_file.write_bytes(original)
 
     with pytest.raises(Exception):
