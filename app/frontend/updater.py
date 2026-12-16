@@ -8,6 +8,7 @@ The updater only acts when running as an AppImage (see
 ``app.common.runtime.can_self_update``); development runs skip it.
 """
 import os
+import re
 import shutil
 
 import httpx
@@ -26,20 +27,32 @@ _ASSET_NAME = "Pythia-x86_64.AppImage"
 _API_HEADERS = {"Accept": "application/vnd.github+json"}
 
 
-def _parse_semver(tag: str) -> tuple[int, int, int]:
-    """'v1.2.3' or '1.2.3-4-gabc' -> (1, 2, 3); missing parts become 0.
+# "-<commits>-g<hash>" appended by `git describe` to a dev build's tag.
+_DESCRIBE_SUFFIX_RE = re.compile(r"-\d+-g[0-9a-f]+$")
+_VERSION_RE = re.compile(r"(\d+)(?:\.(\d+))?(?:\.(\d+))?(.*)$")
+_PRERELEASE_RE = re.compile(r"[-.]?([a-zA-Z]+)\.?(\d*)")
 
-    Always returns exactly three components so comparisons are well-defined
-    regardless of any git-describe suffix.
+
+def _parse_semver(tag: str) -> tuple:
+    """A sort key for a version tag: newer versions compare greater.
+
+    'v1.2.3' -> (1, 2, 3, 1); missing parts become 0, extra parts are ignored,
+    and a git-describe suffix ('v1.2.3-4-gabc') is dropped. A pre-release
+    ('v1.2.3rc1', 'v1.2.3-beta.2') gets 0 in place of the trailing 1 plus its
+    label and number, so it sorts after 1.2.2 and before 1.2.3:
+    'v1.2.3rc1' -> (1, 2, 3, 0, 'rc', 1).
     """
-    base = tag.lstrip("vV").split("-", 1)[0].strip()
-    parts = []
-    for chunk in base.split(".")[:3]:
-        digits = "".join(c for c in chunk if c.isdigit())
-        parts.append(int(digits) if digits else 0)
-    while len(parts) < 3:
-        parts.append(0)
-    return parts[0], parts[1], parts[2]
+    value = _DESCRIBE_SUFFIX_RE.sub("", tag.strip().lstrip("vV"))
+    m = _VERSION_RE.match(value)
+    if not m:
+        return (0, 0, 0, 1)
+    major, minor, patch, rest = m.groups()
+    numbers = (int(major), int(minor or 0), int(patch or 0))
+    pre = _PRERELEASE_RE.match(rest)
+    if pre:
+        label, number = pre.groups()
+        return numbers + (0, label.lower(), int(number or 0))
+    return numbers + (1,)
 
 
 def fetch_latest_release() -> dict | None:
